@@ -63,11 +63,12 @@ def rev(x,rt,w,seed=1):
     h=ir(rt,seed);return x+w*np.stack([fftconvolve(x[:,c],h[:,c])[:len(x)] for c in(0,1)],1)
 mus=filt(rev(mus,2.6,.40),'high',45)
 # ---------- voice ----------
-vo=np.zeros(N)
-for l in json.load(open(H+'/lines.json')):
+vo=np.zeros(N);dv=np.zeros(N);T0['00']=1.7
+for l in [dict(id='00')]+json.load(open(H+'/lines.json')):
     a,s=sf.read(f'{H}/voice/{l["id"]}.wav');a=a if a.ndim==1 else a.mean(1);a=resample_poly(a,SR,s);a=filt(a,'high',85);g=np.sqrt((a[np.abs(a)>.02]**2).mean());a=a/g*.1
     env=np.sqrt(np.maximum(sosfilt(butter(1,12,'low',fs=SR,output='sos'),a*a),1e-9));a=a*np.minimum(1,(.13/env))**.45;f=int(.012*SR);a[:f]*=np.linspace(0,1,f);a[-f:]*=np.linspace(1,0,f);i=int(T0[l['id']]*SR);vo[i:i+len(a)]+=a[:N-i]
-vs=rev(np.stack([vo,vo],1),.7,.10,5)
+    if l['id'] in('10','11'):dv[i:i+len(a)]+=a[:N-i]
+vs=rev(np.stack([vo,vo],1),.7,.10,5);dv=np.stack([dv,dv],1);vs+=rev(dv,3.2,.34,8)-dv   # the dove speaks from a wide, quiet space
 # ---------- sounds ----------
 fx=np.zeros((N,2))
 def put(x,t,g=1.,p=0.):

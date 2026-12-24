@@ -21,6 +21,15 @@ for l in L:
     _t+=GAP[l['id']];T0[l['id']]=_t;_t+=D[l['id']];T1[l['id']]=_t
 CUT=dict(s2=T0['04']-.7,s3=T0['05']-.8,sky=T0['08']-1.3,s4=T0['09']-1.5,s4b=T0['12']-.5,s4c=T0['13']-.45,s5=T0['14']-.5,s5b=T0['15']-.6,s6=T0['17']-1.3)
 END=T1['17']+1.6;DUR=round(END+8.0,2)
+TK=json.load(open(H+'/voice/talk.json'))
+def talk(t,role):
+    """how open the mouth is (0..1) while this character speaks, else None"""
+    for i,a in T0.items():
+        if a<=t<T1[i]:
+            for g in TK[i]['seg']:
+                if g['role']==role and g['t0']<=t-a<g['t1']:
+                    e=TK[i]['env'];x=(t-a)*60;k=int(x);return lp(e[min(k,len(e)-1)],e[min(k+1,len(e)-1)],x-k)*ss(t-a,g['t0'],g['t0']+.08)*(1-ss(t-a,g['t1']-.1,g['t1']))
+    return None
 # ---------- textures ----------
 _T={}
 def tex(n):
@@ -130,7 +139,8 @@ def bl(t,ts,d=.26):
 def blinks(seed,per=3.4):return [i*per+1.3*np.random.default_rng(seed*100+i).random()+.6 for i in range(60)]
 BB=blinks(1);BD=blinks(2,4.1)
 def boy(o,V,t,run=0.,hand=False,eye=None,mouth=1.,head=0.,arm=1.,hx=0,brow=0.,**k):
-    ph=t*2*np.pi*1.9;br=sin(t*1.9)
+    ph=t*2*np.pi*1.9;br=sin(t*1.9);v=talk(t,'boy')
+    if v is not None:mouth=.30+.80*v
     W=[dict(c=(250,255),r=(75,62),p=2,v=(243,342),a=head+.016*sin(t*1.1)+.02*run*sin(ph)),
        dict(c=(235,240),r=(60,26),d=(1.1*sin(t*1.5)+2.2*run*sin(ph-1),.5*sin(t*2.1)-1.5*run*sin(ph*2))),
        dict(c=(75,385),r=(62,40),p=2,v=(150,372),a=(.05*sin(t*1.7)+.13*run*sin(ph))*arm),
@@ -145,10 +155,14 @@ def dove(o,V,t,nod=0.,look=0.,eye=None,**k):
     b=sin(t*2.4)
     W=[dict(c=(95,220),r=(34,36),p=2,v=(82,262),a=nod*.24+look*.10+.02*sin(t*.9)),dict(c=(95,228),r=(32,32),p=2,d=(1.6*nod,3.2*nod)),
        dict(c=(66,290),r=(46,36),p=2,s=(1+.010*b,1+.014*b))]
+    v=talk(t,'dove')
+    if v:W+=[dict(c=(112,235),r=(9,4.5),p=2,d=(-.3*v,1.5*v)),dict(c=(95,225),r=(32,34),p=2,d=(0,-.8*v))]
     e=bl(t,BD,.3) if eye is None else eye;return layer(o,V,f'dove{e}.png',W,**k)
 def mom(o,V,t,head=0.,**k):
     W=[dict(c=(425,160),r=(80,66),p=2,v=(478,205),a=head+.014*sin(t*.9)),dict(c=(500,300),r=(90,100),p=2,s=(1+.005*sin(t*1.6),1+.007*sin(t*1.6))),
        dict(c=(500,610),r=(80,70),d=(1.6*sin(t*.8),0))]
+    v=talk(t,'mom')
+    if v:W.append(dict(c=(409,212),r=(11,7.5),p=2,s=(1-.05*v,1+.38*v)))
     return layer(o,V,'mom.png',W,**k)
 def room(o,V,t,d=False,**k):
     W=[dict(c=(168,110),r=(34,120),d=(3.4*sin(t*.7),0)),dict(c=(20,90),r=(30,120),d=(2.6*sin(t*.63+1),0)),dict(c=(148,235),r=(32,28),d=(1.4*sin(t*1.1),0)),dict(c=(297,75),r=(26,50),d=(1.5*sin(t*.9+2),0)),dict(c=(35,440),r=(48,40),d=(1.5*sin(t*.8+.5),0))]
@@ -318,7 +332,7 @@ def subs(o,t):
     for l in L:
         i=l['id'];a,b=T0[i]-.12,max(T1[i]+.55,T0[i]+1.8);n=[x for x in T0.values() if x>T0[i]];b=min(b,(min(n)-.2) if n else 1e9)
         if a<=t<b:
-            k=ss(t,a,a+.3)*(1-ss(t,b-.25,b));im=subimg(l['text']);h,w=im.shape[:2];y=VH-62-h;x=(VW-w)//2;r=o[y:y+h,x:x+w];al=im[...,3:4]*k;ha=im[...,4:]*k;r*=1-ha*.80;r+=np.array((222,240,250),np.float32)*ha*.80;r*=1-al;r+=im[...,:3]*al
+            k=ss(t,a,a+.3)*(1-ss(t,b-.25,b));im=subimg(l['text']);h,w=im.shape[:2];y=VH-16-h;x=(VW-w)//2;r=o[y:y+h,x:x+w];al=im[...,3:4]*k;ha=im[...,4:]*k;r*=1-ha*.80;r+=np.array((222,240,250),np.float32)*ha*.80;r*=1-al;r+=im[...,:3]*al
     return o
 _S={}
 def subimg(s):
@@ -329,7 +343,7 @@ def subimg(s):
     w=int(max(map(F.getlength,best)))+160;h=66*len(best)+76;m=Image.new('L',(w,h));d=ImageDraw.Draw(m)
     for i,q in enumerate(best):d.text((w/2,38+33+66*i),q,font=F,fill=255,anchor='mm')
     m=np.array(m).astype(np.float32)/255;ha=np.clip(cv2.GaussianBlur(cv2.dilate(m,np.ones((13,13))),(0,0),11)*1.25,0,1);_S[s]=np.dstack([np.full((h,w,3),(26,40,66),np.float32),m,ha]).astype(np.float32);return _S[s]
-def frame(t,sub=True):
+def frame(t,sub=False):
     i=max(j for j,s in enumerate(SEQ) if t>=s[0]);a,f,d=SEQ[i];o=f(t)
     if d and t<a+d:  # watercolour bloom from one picture into the next
         p=(t-a)/d;b=SEQ[i-1][1](t);X=_u[::8,::8].astype(np.float32);Y=_v[::8,::8].astype(np.float32);n=cv2.resize(NZ[:270,:480],(240,135));r=np.hypot(X,Y*.7)*.42+n*.9;lo,hi=float(r.min()),float(r.max());th=lp(lo-.16,hi+.02,io(p,0,1));m=1-nss(r,th,th+.14);e=np.exp(-((r-th-.07)/.06)**2)

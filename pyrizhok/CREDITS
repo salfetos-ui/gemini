@@ -2,7 +2,8 @@
 
 Текст казки та ілюстрація-референс: надані замовником (Instagram: _ateya__).
   Персонажі, кухня й усі кадри зроблено з цієї ілюстрації (вирізано, домальовано, оживлено кодом).
-Голос: синтетичний, Microsoft Edge TTS, uk-UA-PolinaNeural (діють умови сервісу Microsoft).
+Голоси (синтетичні, ElevenLabs eleven_v4, записи з ../assets/audio/lines_dry цього репозиторію; діють умови ElevenLabs):
+  диктор — Pavlo Lysenko, хлопчик — Torri Miles, мама — Kateryna, голуб — Leonid Drapei.
 Музика і звуки: оригінальні, створені кодом. Семпли інструментів:
 Samples (CC0): FreePats project (freepats.zenvoid.org), VS Chamber Orchestra: Community Edition (Versilian Studios), Versilian Community Sample Library (Versilian Studios)
 Шрифти: Cormorant Garamond, Marck Script (SIL Open Font License 1.1, Google Fonts).
