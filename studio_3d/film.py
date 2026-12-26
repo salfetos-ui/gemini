@@ -144,7 +144,7 @@ class Film:
         d=dict(dz=-.40,lean=.10,fr=dict(p=(-.08,-.22,0)),fl=dict(p=(.08,.26,.03),pitch=-1.0)); d.update(k); s.M(t,s.KM,yawto(s.BP-s.KM),**d)
     def s18(s,t,u):  # he is your pie, your childhood, your Soul
         s.pie(t); s.D(t,yaw=.35,head=(.2,0,.05)); s.B(t,s.BP,yawto(s.KM-s.BP),head=(0,.08,.05),face=dict(smile=.6,brow=.5+.3*E3(90,91.5,t),gaze=tuple(s.KM+V(-.02,-.02,1.0)))); q=E3(89.8,91.0,t)
-        s.kneel(t,head=(.0,-.10,.08*math.sin(t*1.1)),face=dict(smile=.85,brow=.35+.3*q,squint=.08,gaze=tuple(s.boy.headpos)),hl=dict(p=lerp(s.BP+V(.13,.09,.60),s.boy.chest+V(.045,.01,.03),q),world=1,open=1,palm=(-.8,-.4,0),dir=(-.8,-.45,.1)),hr=dict(p=(-.16,-.16,.05))); s.w.heart(0,s.boy.chest,.75*E3(90.6,92.2,t),.10)
+        s.kneel(t,head=(.33,-.02,.08*math.sin(t*1.1)),face=dict(smile=.85,brow=.35+.3*q,lid=.09,gaze=tuple(s.boy.headpos+V(0,0,.06))),hl=dict(p=lerp(s.BP+V(.13,.09,.60),s.boy.chest+V(.045,.01,.03),q),world=1,open=1,palm=(-.8,-.4,0),dir=(-.8,-.45,.1)),hr=dict(p=(-.16,-.16,.05))); s.w.heart(0,s.boy.chest,.75*E3(90.6,92.2,t),.10)
         h=s.mom.headpos; s.move(u,((.10,-1.05,1.0),h+V(-.10,0,-.11),42),((.08,-.84,.99),h+V(-.10,0,-.10),43),fst=3.5,focus=h)
     def s19(s,t,u):  # he looked at the dove and understood
         s.pie(t); q=E3(94.6,95.8,t); s.D(t,yaw=.42,head=(.1,-.04,.08)); y=lerp(yawto(s.KM-s.BP),yawto((-.62,1.4)),q*.72); s.B(t,s.BP,y+0,head=(.35*q,.02,.04),face=dict(smile=.5+.25*E3(97,99,t),brow=.3+.4*q,gaze=tuple(s.dove.headpos)),hl=dict(p=(.13,-.05,.05)),hr=dict(p=(-.13,-.05,.05))); s.w.heart(0,s.boy.chest,.25+.2*q,.09)

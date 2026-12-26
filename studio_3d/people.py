@@ -92,7 +92,7 @@ class Face:
             for h,(ax,az) in((h1,(.27,.34)),(h2,(-.24,-.26))):
                 dd=nz(V(ax+math.sin(yaw-sx*.25)*.75,-1,az+math.sin(pit)*.75)); setm(h,E@m4(np.eye(3),dd*s.er*(.93 if h is h1 else .97),(1,)*3 if bl<.45 else (1e-4,)*3))
             cl=np.clip(bl,0,1); sq=.22*max(sm-.5,0)+p.get('squint',0)
-            aU=lerp(.80-.35*p.get('sleepy',0)+.10*max(br,0),-.16,cl); aL=lerp(-.86,-.22,cl)+sq
+            aU=lerp(.80-.35*p.get('sleepy',0)+.10*max(br,0)+p.get('lid',0),-.16,cl); aL=lerp(-.86,-.22,cl)+sq
             aL=min(aL,aU-.05); aU=np.array(aU); setv(up,s.lidshell(float(aU),2.0,s.er*1.045)); setv(lo,s.lidshell(float(aL),-2.0,s.er*1.04))
             setm(up,E); setm(lo,E)
             t=np.linspace(.10,np.pi-.10,26); w=np.sin(t); a=float(aU)*(.35+.65*w); r=s.er*1.065
