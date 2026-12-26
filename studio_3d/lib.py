@@ -88,7 +88,7 @@ def tubev(P,R,m=20,ref=(0,-1,0),flat=1.0):
         u=u-T[i]*u.dot(T[i])
         if np.linalg.norm(u)<1e-4: u=np.cross(T[i],(1,0,0))
         u=u/np.linalg.norm(u); w=np.cross(T[i],u)
-        out.append(P[i]+np.outer(np.cos(th),w)*R[i,0]+np.outer(np.sin(th),u)*R[i,1])
+        out.append(P[i]+np.outer(np.cos(th),w)*R[i,0]-np.outer(np.sin(th),u)*R[i,1])
     return np.concatenate(out)
 def tube(name,P,R,material,m=20,**k):
     return mesh(name,tubev(P,R,m,**k),gridfaces(len(P),m),material)
@@ -119,7 +119,10 @@ def blob(name,caps,material,voxel=.004,smooth=6):
     o=mesh(name,np.concatenate(vs),fs,material)
     r=o.modifiers.new('r','REMESH'); r.mode='VOXEL'; r.voxel_size=voxel; r.use_smooth_shade=True
     s=o.modifiers.new('s','SMOOTH'); s.iterations=smooth; s.factor=.5
-    dg=bpy.context.evaluated_depsgraph_get(); me=bpy.data.meshes.new_from_object(o.evaluated_get(dg)); o.modifiers.clear(); o.data=me
+    dg=bpy.context.evaluated_depsgraph_get(); me=bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+    import bmesh; bm=bmesh.new(); bm.from_mesh(me)
+    if bm.calc_volume(signed=True)<0: bmesh.ops.reverse_faces(bm,faces=bm.faces); bm.to_mesh(me)
+    bm.free(); o.modifiers.clear(); o.data=me
     if material and not me.materials: me.materials.append(material)
     return o
 def hair(name,strands,material,r0=.0011,r1=.0003):

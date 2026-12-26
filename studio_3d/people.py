@@ -198,7 +198,7 @@ class Person:
             W=[(M@np.r_[q,1])[:3] for q in pts]; cut=s.sleeve
             Pw=smoothpath(W,30); L=np.linspace(0,1,30); k=int(cut*30)
             setv(s.sl[i],s.sleeveV(Pw[:k],i)); setm(s.sl[i],np.eye(4))
-            Q=Pw[k-3:]; setv(s.fa[i],tubev(smoothpath(Q,14),np.r_[np.linspace(s.ar*1.08,s.ar*.80,12),s.ar*.68,s.ar*.35],16)); setm(s.fa[i],np.eye(4))
+            Q=smoothpath(Pw[k-3:],40); cl=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))]; q_=np.linspace(0,cl[-1]-.0095*s.hs,14); Q=np.stack([np.interp(q_,cl,Q[:,c]) for c in range(3)],1); setv(s.fa[i],tubev(Q,np.linspace(s.ar*1.08,.0162*s.hs,14),16)); setm(s.fa[i],np.eye(4))
             # hand frame: -Z along forearm, with optional rotation
             z=-nz(lerp(fd,nz(np.array(tg.get('dir',fd),float)),tg.get('dw',1.0 if 'dir' in tg else 0)))
             pn=np.array(tg.get('palm',V(-sx,0,0)),float); pn=pn-z*pn.dot(z); pn=nz(pn); xax=-sx*pn; yax=np.cross(z,xax)

@@ -42,17 +42,18 @@ class Film:
             l=bpy.data.lights.new('b','AREA'); l.size=size; l.energy=e; l.color=col; o=link(bpy.data.objects.new('b',l)); o.location=loc; o.rotation_euler=(Vector(tgt)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return o
         s.bl=[area((1.3,-1.8,1.1),(0,0,0),1.0,34,(1,.80,.62)),area((-1.3,1.0,1.1),(0,0,.2),.8,60,(.62,.66,1)),area((0,-.62,-.30),(0,-.3,.15),.35,6,(1,.78,.42))]
         r=sc.render; r.engine='CYCLES'; r.resolution_x=W; r.resolution_y=H; r.use_persistent_data=True; r.image_settings.file_format='PNG'; r.image_settings.compression=15
-        y=sc.cycles; y.samples=spp; y.use_adaptive_sampling=False; y.use_denoising=True; y.denoiser='OPENIMAGEDENOISE'; y.denoising_input_passes='RGB_ALBEDO_NORMAL'; y.denoising_prefilter='FAST'; y.denoising_quality='BALANCED'; y.max_bounces=4; y.diffuse_bounces=2; y.glossy_bounces=2; y.transmission_bounces=2; y.transparent_max_bounces=16; y.caustics_reflective=False; y.caustics_refractive=False; y.sample_clamp_indirect=2.5; y.sample_clamp_direct=12; y.use_light_tree=False; [setattr(m.cycles,'emission_sampling','NONE') for m in bpy.data.materials]
+        y=sc.cycles; y.samples=spp; y.use_adaptive_sampling=False; y.use_denoising=True; y.denoiser='OPENIMAGEDENOISE'; y.denoising_input_passes='RGB_ALBEDO_NORMAL'; y.denoising_prefilter='FAST'; y.denoising_quality='FAST'; y.max_bounces=2; y.diffuse_bounces=1; y.glossy_bounces=1; y.transmission_bounces=2; y.transparent_max_bounces=16; y.caustics_reflective=False; y.caustics_refractive=False; y.sample_clamp_indirect=2.5; y.sample_clamp_direct=12; y.use_light_tree=False; [setattr(m.cycles,'emission_sampling','NONE') for m in bpy.data.materials]
         sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - High Contrast'; sc.view_settings.exposure=.30
     def look(s,p,t,f=40,fst=4.0,focus=None,roll=0):
         p,t=np.array(p,float),np.array(t,float); c=s.cam; c.location=p; q=(Vector(t)-Vector(p)).to_track_quat('-Z','Y'); c.rotation_euler=q.to_euler(); c.data.lens=f; c.data.dof.aperture_fstop=fst; c.data.dof.focus_distance=float(np.linalg.norm((np.array(focus) if focus is not None else t)-p))
     def move(s,u,a,b,**k):
         u=u*u*(3-2*u); A=[lerp(np.array(x,float),np.array(y,float),u) for x,y in zip(a,b)]; s.look(A[0],A[1],float(A[2]),**k)
+    def aim(s,p,t): l=s.w.dl; l.location=p; l.rotation_euler=(Vector(tuple(t))-Vector(tuple(p))).to_track_quat('-Z','Y').to_euler()
     # ---- acting helpers
     def B(s,t,pos,yaw,**p):
-        o,w=s.lips('boy',t); f=dict(open=o,wide=w*.6,smile=.55,blink=blink(t,1),brow=.15); f.update(p.pop('face',{})); f['open']=max(f['open'],o); d=dict(pos=pos,yaw=yaw,breath=math.sin(t*2.1),face=f); d.update(p); h=np.array(d.get('head',(0,0,0)),float); d['head']=tuple(h+V(.02*math.sin(t*.9),.015*math.sin(t*1.3)+.05*o,.02*math.sin(t*.7))); s.boy.update(d); s.boy.visible(True)
+        o,w=s.lips('boy',t); f=dict(open=o,wide=w*.6,smile=.55,blink=blink(t,1),brow=.15); f.update(p.pop('face',{})); f['open']=max(f['open'],o); d=dict(pos=pos,yaw=yaw,breath=math.sin(t*2.1),face=f); d.update(p); h=np.array(d.get('head',(0,0,0)),float); d['head']=tuple(h+V(.02*math.sin(t*.9),.015*math.sin(t*1.3)+.05*o,.02*math.sin(t*.7))); s.boy.visible(True); s.boy.update(d)
     def M(s,t,pos,yaw,**p):
-        o,w=s.lips('mom',t); f=dict(open=o*.85,wide=w*.6,smile=.65,blink=blink(t,2,3.6),brow=.1); f.update(p.pop('face',{})); d=dict(pos=pos,yaw=yaw,breath=math.sin(t*1.7),face=f); d.update(p); h=np.array(d.get('head',(0,0,0)),float); d['head']=tuple(h+V(.02*math.sin(t*.8),.012*math.sin(t*1.1)+.04*o,.02*math.sin(t*.6))); s.mom.update(d); s.mom.visible(True)
+        o,w=s.lips('mom',t); f=dict(open=o*.85,wide=w*.6,smile=.65,blink=blink(t,2,3.6),brow=.1); f.update(p.pop('face',{})); d=dict(pos=pos,yaw=yaw,breath=math.sin(t*1.7),face=f); d.update(p); h=np.array(d.get('head',(0,0,0)),float); d['head']=tuple(h+V(.02*math.sin(t*.8),.012*math.sin(t*1.1)+.04*o,.02*math.sin(t*.6))); s.mom.visible(True); s.mom.update(d)
     def D(s,t,**p):
         o,_=s.lips('dove',t); d=dict(pos=SILL,yaw=0,breath=math.sin(t*2.6),beak=o*.9,blink=blink(t,3,3.8),fan=.15); d.update(p); h=np.array(d.get('head',(0,0,0)),float); d['head']=tuple(h+V(.05*math.sin(t*.8),.03*math.sin(t*1.1),.05*math.sin(t*.6))); s.dove.update(d); s.dove.visible(True)
     def pie(s,t,table=True,steam=1):
@@ -60,7 +61,7 @@ class Film:
     def pose(s,t):
         w=s.w; w.off(); set_sky(0); set_dissolve(0); s.boy.visible(False); s.mom.visible(False); s.dove.visible(False); s.bear.visible(False); [setattr(l,'hide_render',True) for l in s.bl]
         i=max(k for k,c in enumerate(CUTS[:-1]) if c<=t+1e-6); a,b=CUTS[i],CUTS[i+1]; u=(t-a)/(b-a)
-        w.sun.data.energy=5.5; w.key.data.energy=46; w.fill.data.energy=20; w.dl.data.energy=3.0; w.dl.location=(-.55,1.05,1.35); w.bg.inputs[1].default_value=.8; s.boy.face.eyem.node_tree
+        w.sun.data.energy=5.5; w.key.data.energy=46; w.fill.data.energy=20; w.dl.data.energy=3.0; s.aim((-.55,1.05,1.35),(-.85,1.98,.80)); w.bg.inputs[1].default_value=.8; s.boy.face.eyem.node_tree
         if i in(0,len(CUTS)-2): return s.bearshot(t,u,i)
         w.visible(True); w.update_curtains(t); w.update_motes(t,(-.4,.9,1.1),(4.5,2.6,2.2),.6); getattr(s,'s%d'%i)(t,u)
     def bearshot(s,t,u,i):
@@ -91,15 +92,16 @@ class Film:
     def s5(s,t,u):   # mom bends to the boy
         s.pie(t,False); k=E3(29.4,30.6,t); mp=V(-.32,.16,0); s.M(t,mp,yawto((-1,-.33)),dz=-.30*k,lean=.34*k,head=(0,-.05*k,.08*math.sin(t*1.5)),fr=dict(p=(-.07,-.10,0)),fl=dict(p=(.07,.14*k,.02*k),pitch=-.5*k),face=dict(smile=.95,brow=.4,gaze=tuple(V(-.95,-.05,.82))),hl=dict(p=lerp(V(.2,-.15,.05),V(-.95,-.10,.60) if 0 else V(.14,-.34,.20),k),open=1,palm=(-1,0,.4)),hr=dict(p=V(-.18,-.16,.02)))
         j=abs(math.sin((t-31.2)*7))*E3(31.2,31.4,t)*(1-E3(32.3,32.6,t)); s.B(t,(-.95,-.05,.035*j),yawto((1,.33)),head=(0,.16,.05*math.sin(t*2)),face=dict(smile=1.0,brow=.6,open=.35*E3(31.2,31.5,t)*(1-E3(32.4,32.9,t)),gaze=tuple(s.mom.headpos)),hl=dict(p=(.13,-.12,.15+.08*j)),hr=dict(p=(-.13,-.12,.15+.08*j)))
-        s.move(u,((-.55,-1.85,.95),(-.62,.1,.86),40),((-.60,-1.60,.93),(-.64,.1,.86),40),fst=4,focus=(-.65,.0,.9))
+        s.move(u,((-.52,-2.25,1.10),(-.58,.1,1.05),36),((-.60,-1.60,.93),(-.64,.1,.86),40),fst=4,focus=(-.65,.0,.9))
     def s6(s,t,u):   # to the window
+        s.aim((-.2,1.80,1.55),(-.9,.45,.75)); s.w.dl.data.energy=16
         s.pie(t,False); pos,f,sw,bob=walk(t,33.2,35.9,(-.95,-.05,0),(-.88,.92,0),.11,.045,'s'); s.M(t,(1.3,1.0,0),2.9,lean=.08)
         s.B(t,pos+V(0,0,.012*bob),lerp(1.9,math.pi-.05,E3(33.2,34.0,t)),dz=-.008,fr=f[0],fl=f[1],hl=dict(p=(.14,-.07*sw-.03,.05)),hr=dict(p=(-.14,.07*sw-.03,.05)),head=(0,.10,0),face=dict(smile=.6,brow=.4+.7*E3(35,35.5,t),open=.18*E3(35,35.5,t),gaze=(-.85,2.2,1.05+.5*E3(34.7,35.2,t)))); s.move(u,((-.30,1.75,1.02),(-.92,.2,.74),36),((-.42,1.90,1.00),(-.88,.9,.80),36),fst=4,focus=pos+V(0,0,.8))
     def s7(s,t,u):   # dove arrives
         s.pie(t,False); q=np.clip((t-36.0)/2.0,0,1); e=1-(1-q)**2; land=E3(37.7,38.5,t); path=smoothpath([(-2.2,6.5,2.6),(-1.5,4.0,1.9),(-.95,2.7,1.15),SILL+V(0,.03,.10),SILL],60); pos=path[min(59,int(e*59))]*(1-(e*59)%1)+path[min(59,int(e*59)+1)]*((e*59)%1); fr=lerp(2.6,4.2,E3(36.8,37.7,t)); ph=2*np.pi*(t-36)*3.6; sp=1-E3(37.9,38.8,t)
-        s.D(t,pos=pos,yaw=lerp(-.35,.0,q),pitch=lerp(.05,.75,E3(36.7,37.6,t))*(1-land),spread=sp,flap=(.35+.65*math.sin(ph)),flapv=math.cos(ph),fan=.35+.65*E3(36.8,37.5,t)*(1-land*.8),feet=E3(37.2,37.8,t),show=.45*E3(36.8,37.6,t)*sp,head=(0,-.1*(1-land),0)); set_sky(.62); s.w.heart(1,s.dove.heart+V(0,.05,0),.18,.30); s.w.dl.data.energy=6
+        s.D(t,pos=pos,yaw=lerp(-.35,.0,q),pitch=lerp(.05,.75,E3(36.7,37.6,t))*(1-land),spread=sp,flap=(.35+.65*math.sin(ph)),flapv=math.cos(ph),fan=.35+.65*E3(36.8,37.5,t)*(1-land*.8),feet=E3(37.2,37.8,t),show=.45*E3(36.8,37.6,t)*sp,head=(0,-.1*(1-land),0)); set_sky(.62); s.w.dl.data.energy=5
         s.B(t,(-1.22,.70,0),2.62,head=(.0,.10,.05),face=dict(smile=.7,brow=1.0,gaze=tuple(s.dove.headpos),open=.22*E3(36.6,37,t)*(1-land)),hl=dict(p=(.10,-.16,.12)),hr=dict(p=(-.13,-.10,.08)))
-        s.move(u,((-.05,-.25,1.08),(-.95,1.95,1.12),30),((-.22,.10,1.0),(-.92,1.95,.88),32),fst=5,focus=SILL+V(0,0,.2))
+        s.move(u,((-.10,-.10,1.05),(-.92,1.95,1.14),32),((-.42,.72,.98),(-.88,1.95,.83),36),fst=5,focus=SILL+V(0,0,.2))
     def s8(s,t,u):   # eyes like the sky
         s.pie(t,False); s.D(t,yaw=.95,head=(-.05+.05*math.sin(t*.9),.03,.12*E3(41.3,42.4,t)),puff=.3,blink=max(blink(t,3,3.8),0)); h=s.dove.headpos; s.w.sun.data.energy=3.0; s.w.update_motes(t,h+V(0,.2,0),(.8,.8,.6),.7,.0020)
         s.move(u,(h+V(-.06,-.66,.02),h+V(.02,.0,-.045),50),(h+V(-.035,-.30,.02),h+V(.004,0,.0),50),fst=5.6,focus=h+V(0,-.03,0))
@@ -155,18 +157,18 @@ class Film:
         s.H4=[s.boy.chest,s.dove.heart+V(0,.02,0),p+V(0,0,.07),s.mom.chest+V(-.01,-.02,.02)]
         for i,g_ in enumerate(glow_): s.w.heart(i,s.H4[i],g_*(1+.10*math.sin(t*2.6)),(.13,.11,.17,.14)[i])
     def s20(s,t,u):
-        k=E3(101,103.4,t); s.trio(t,(.4+.8*k,0,0,0)); q=E3(101.6,102.6,t); r=E3(103.4,104.4,t); c=s.boy.chest; s.B(t,s.BP,yawto((-.95,-.35)),head=(0,lerp(.02,-.34,q)+.30*r,.05),face=dict(smile=.75+.2*k,brow=.5+.5*q,gaze=tuple(c) if q>.5 and r<.5 else tuple(s.dove.headpos*0+V(-1.3,-.6,.9)),open=.12*q*(1-r)),hr=dict(p=lerp(V(-.13,-.05,.05),V(-.045,-.155,.165),q),open=1,palm=(.2,1,0),dir=(.9,-.1,.35)),hl=dict(p=(.13,-.05,.05))); s.w.heart(0,s.boy.chest,.4+.8*k,.12)
+        k=E3(101,103.4,t); s.trio(t,(.4+.8*k,0,0,0)); q=E3(101.6,102.6,t); r=E3(103.4,104.4,t); c=s.boy.chest; s.B(t,s.BP,yawto((-.95,-.35)),head=(0,lerp(.02,-.17,q)+.15*r,.05),face=dict(smile=.95+.2*k,brow=.5+.4*q,gaze=tuple(c) if q>.5 and r<.5 else tuple(s.dove.headpos*0+V(-1.3,-.6,.9)),open=.12*q*(1-r)),hr=dict(p=lerp(V(-.13,-.05,.05),V(-.045,-.155,.165),q),open=1,palm=(.2,1,0),dir=(.9,-.1,.35)),hl=dict(p=(.13,-.05,.05))); s.w.heart(0,s.boy.chest,.4+.8*k,.12)
         h=s.boy.headpos; s.move(u,(h+V(-.95,-.42,.05),h+V(0,0,-.13),44),(h+V(-.78,-.36,.05),h+V(0,0,-.11),45),fst=4,focus=h)
     def s21(s,t,u): s.trio(t,(1,E3(105,106.6,t)*1.1,0,0)); s.w.update_motes(t,SILL+V(0,0,.3),(1.2,1,1),1,.0030); h=s.dove.heart; s.move(u,(h+V(-.38,-.98,.12),h+V(0,0,.03),50),(h+V(-.30,-.78,.11),h+V(0,0,.035),50),fst=4,focus=h)
     def s22(s,t,u): s.trio(t,(1,1,E3(108,109.4,t)*1.1,0)); p=s.H4[2]; s.w.update_motes(t,p,(.8,.8,.8),1,.0025); s.move(u,(p+V(-.42,-.62,.36),p+V(0,0,.0),44),(p+V(-.28,-.52,.31),p+V(0,0,.01),45),fst=4,focus=p)
     def s23(s,t,u): s.trio(t,(1,1,1,E3(111,112.2,t)*1.1)); h=s.mom.headpos; s.move(u,(h+V(-.22,-1.20,.0),h+V(-.06,0,-.16),38),(h+V(-.24,-1.02,.0),h+V(-.06,0,-.15),39),fst=4,focus=h)
     def s24(s,t,u):  # everything is one light
-        w=s.w; k=E3(114.6,118.6,t); set_dissolve(1.06*k); set_sky(k); w.sun.data.energy=lerp(5.5,2.5,k); w.key.data.energy=lerp(46,44,k); w.fill.data.energy=lerp(20,34,k); c=V(.02,.95,1.05); hv=V(.0,.78,1.38)
+        w=s.w; k=E3(114.6,118.6,t); set_dissolve(1.06*k); set_sky(k); w.sun.data.energy=lerp(5.5,2.5,k); w.key.data.energy=lerp(46,66,k); w.fill.data.energy=lerp(20,34,k); c=V(.02,.95,1.05); hv=V(.0,.78,1.38)
         p=s.pie(t); q=E3(113.6,116.6,t); up=E3(113.4,114.0,t); pos=(1-q)**2*SILL+2*q*(1-q)*(SILL+V(.1,-.2,.9))+q*q*(hv+V(0,0,.03*math.sin(t*1.7))); ph=2*np.pi*(t-113.4)*lerp(3.0,.45,q); fl=lerp(.35+.65*math.sin(ph),.42+.16*math.sin(t*2.2),q)
         s.D(t,pos=pos,yaw=lerp(.4,-.10,q),pitch=.25*up,spread=up,flap=fl,flapv=math.cos(ph)*(1-q),show=.35*up+.65*q,fan=.3+.7*q,feet=1-up*.8,puff=.5,head=(0,-.12*q,0))
         s.B(t,s.BP,yawto((-.35,-1)),head=(.08*math.sin(t*.5),.16*k+.05,.03),face=dict(smile=.95,brow=.7,open=.12*k,gaze=tuple(V(-.6,-2.2,1.35))),hr=dict(p=lerp(V(-.045,-.155,.165),V(-.27,-.10,.20),E3(115.5,117.5,t)),open=1,palm=(.1,-.6,1)),hl=dict(p=lerp(V(.13,-.05,.05),V(.25,-.12,.18),E3(115.5,117.5,t)),open=1,palm=(-.1,-.6,1)))
         s.M(t,V(.40,.42,0),yawto((-.55,-1)),dz=-.40,lean=.06,fr=dict(p=(-.08,-.22,0)),fl=dict(p=(.08,.26,.03),pitch=-1.0),head=(0,.10*k,.06),face=dict(smile=.9,brow=.5,gaze=tuple(V(-.4,-2.2,1.4))),hr=dict(p=(-.13,-.20,.10),open=1,palm=(.1,-.4,1)),hl=dict(p=(.15,-.20,.10),open=1,palm=(-.1,-.4,1)))
-        H=[s.boy.chest,s.dove.heart,p+V(0,0,.07),s.mom.chest]; [w.heart(i,H[i]+V(0,-.01,0),1.1*(1+.10*math.sin(t*2.6)),(.13,.075,.17,.14)[i]) for i in range(4)]; w.dl.location=(.1,-.35,1.75); w.dl.data.energy=3+6*q
+        H=[s.boy.chest,s.dove.heart,p+V(0,0,.07),s.mom.chest]; [w.heart(i,H[i]+V(0,-.01,0),1.1*(1+.10*math.sin(t*2.6)),(.13,.075,.17,.14)[i]) for i in range(4)]; s.aim((.1,-.35,1.75),(0,.78,1.45)); w.dl.data.energy=3+6*q
         w.threads(t,H,E3(114.4,117.0,t)); f=E3(115.6,119,t); w.flower_at(hv+V(0,.45,.20),rot(0,0,t*.10),.34*f+.01,1.0*f); w.update_motes(t*1.4,(0,.4,1.1),(4.2,3.2,2.4),1,.0070)
         a=lerp(-.20,.10,u); r=lerp(2.5,3.5,E3(0,1,u)); s.look((.12+math.sin(a)*r,.4-math.cos(a)*r,1.02+.10*u),(.14,.4,lerp(.95,1.10,E3(0,.6,u))),30,8,focus=(0,.2,1))
     def s25(s,t,u):  # stillness
