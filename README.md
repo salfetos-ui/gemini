@@ -9,11 +9,11 @@
 | `lib.py`, `people.py`, `creatures.py`, `world.py` | інструменти; хлопчик і мама; голуб і ведмідь; кухня, сад, небо, світло |
 | `film.py` | режисура: таймлайн, репліки, 27 планів, камера |
 | `sound.py` | музика, голоси, звуки → `mix.wav` |
-| `titles.mjs`, `post.py` | титри; проміжні кадри, сяйво, колір, збирання MP4 |
+| `titles.mjs`, `post.py` | титри; вирівнювання зерна між кадрами, сяйво, колір, збирання MP4 |
 
 ```bash
 cd studio_3d
-python3 film.py /tmp/f 1280x720 5 1/2 & python3 film.py /tmp/f 1280x720 5 2/2 & wait
+python3 film.py /tmp/f 1280x720 3 1/2 & python3 film.py /tmp/f 1280x720 3 2/2 & wait
 python3 sound.py /tmp/mix.wav && node titles.mjs /tmp
 python3 post.py /tmp/f /tmp/mix.wav /tmp ../output/kazka_pyrozhok_3d_1080p.mp4
 ```

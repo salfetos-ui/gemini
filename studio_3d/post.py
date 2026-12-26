@@ -1,4 +1,4 @@
-"""frames -> in-betweens -> 1080p, bloom, grade, dissolves, titles -> mp4.  post.py frames_dir mix.wav titles_dir out.mp4 [t0 t1]"""
+"""frames -> flow-aligned steadying -> 1080p, bloom, grade, dissolves, titles -> mp4.  post.py frames_dir mix.wav titles_dir out.mp4 [t0 t1]"""
 import cv2,numpy as np,subprocess,sys,os,math
 from multiprocessing import Pool
 HERE=os.path.dirname(os.path.abspath(__file__)); ns={}; [exec(l,ns) for l in open(HERE+'/film.py').read().splitlines() if l.startswith(('CUTS=','TOTAL='))]; CUTS,TOTAL=ns['CUTS'],ns['TOTAL']; CF=[math.ceil(c*24-1e-6) for c in CUTS]
@@ -7,21 +7,31 @@ D,WAV,TD,OUT=sys.argv[1:5]; ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(min(1,max(0,(
 cv2.setNumThreads(1)
 def rd(k): return cv2.imread(f'{D}/f{k:05d}.png')
 def shot(k): return max(i for i,c in enumerate(CF[:-1]) if c<=k)
+XY=None
 def raw(k):
+    """frame k, steadied: neighbours of the same shot are aligned by optical flow and averaged where they agree (calms render grain, never blurs motion)"""
+    global XY
     x=rd(k)
-    if x is not None: return x
-    a,b=rd(k-1),rd(k+1)
-    if a is None or b is None or shot(k-1)!=shot(k+1): return a if a is not None else b
-    dis=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); ga,gb=[cv2.cvtColor(q,cv2.COLOR_BGR2GRAY) for q in(a,b)]; f=dis.calc(ga,gb,None); g=dis.calc(gb,ga,None); h,w=ga.shape; X,Y=np.meshgrid(np.arange(w,dtype=np.float32),np.arange(h,dtype=np.float32))
-    A=cv2.remap(a,X-f[...,0]*.5,Y-f[...,1]*.5,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); B=cv2.remap(b,X-g[...,0]*.5,Y-g[...,1]*.5,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE); return cv2.addWeighted(A,.5,B,.5,0)
+    if x is None: raise SystemExit(f'frame {k} is missing')
+    h,w=x.shape[:2]
+    if XY is None: XY=np.meshgrid(np.arange(w,dtype=np.float32),np.arange(h,dtype=np.float32))
+    X,Y=XY; g=cv2.cvtColor(x,cv2.COLOR_BGR2GRAY); xf=x.astype(np.float32); acc=xf.copy(); W=np.ones((h,w,1),np.float32)
+    dis=cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_FAST)
+    for n in(k-1,k+1):
+        if n<0 or n>=CF[-1] or shot(n)!=shot(k): continue
+        b=rd(n)
+        if b is None: continue
+        f=dis.calc(g,cv2.cvtColor(b,cv2.COLOR_BGR2GRAY),None); bw=cv2.remap(b,X+f[...,0],Y+f[...,1],cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
+        d=np.abs(bw-xf).max(2); d=np.maximum(cv2.GaussianBlur(d,(0,0),1.5),d*.6); q=np.exp(-(d/7.0)**2)[...,None]*.9; acc+=bw*q; W+=q
+    return acc/W
 TI=[cv2.imread(f'{TD}/title_{n}.png',cv2.IMREAD_UNCHANGED).astype(np.float32)/255 for n in 'ab']
 yy,xx=np.mgrid[0:1080,0:1920]; VIG=(1-.20*np.clip(((xx-960)/1150)**2+((yy-540)/760)**2-.25,0,1)).astype(np.float32)[...,None]
 def final(k):
-    t=k/24; x=raw(k).astype(np.float32)
+    t=k/24; x=raw(k)
     for c,d in SOFT.items():
-        if c in CUTS and c<=t<c+d: p=raw(math.ceil(c*24-1e-6)-1).astype(np.float32); a=ss(0,d,t-c); x=x*a+p*(1-a)
+        if c in CUTS and c<=t<c+d: p=raw(math.ceil(c*24-1e-6)-1); a=ss(0,d,t-c); x=x*a+p*(1-a)
     x=cv2.resize(x,(1920,1080),interpolation=cv2.INTER_LANCZOS4)/255; x=np.clip(x+(x-cv2.GaussianBlur(x,(0,0),1.6))*.45,0,1)
-    s=cv2.resize(x,(480,270),interpolation=cv2.INTER_AREA); l=s.max(2,keepdims=True); br=s*np.clip((l-.74)/.26,0,1)**1.6; bl=.34*cv2.GaussianBlur(br,(0,0),5)+.26*cv2.GaussianBlur(br,(0,0),18); bl=cv2.resize(bl,(1920,1080),interpolation=cv2.INTER_LINEAR)*np.array([.82,.95,1.06],np.float32)
+    s=cv2.resize(x,(480,270),interpolation=cv2.INTER_AREA); l=s.max(2,keepdims=True); br=s*np.clip((l-.74)/.26,0,1)**1.6; bl=.28*cv2.GaussianBlur(br,(0,0),5)+.22*cv2.GaussianBlur(br,(0,0),18); bl=cv2.resize(bl,(1920,1080),interpolation=cv2.INTER_LINEAR)*np.array([.82,.95,1.06],np.float32)
     x=1-(1-x)*(1-np.clip(bl,0,1)); L=(x*np.array([.114,.587,.299],np.float32)).sum(2,keepdims=True); x=L+(x-L)*1.20; x=np.clip(x,0,1); x=x*.62+(x*x*(3-2*x))*.38; x=x*VIG
     def title(i,a):
         nonlocal x
