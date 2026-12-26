@@ -339,7 +339,7 @@ class World:
         # aroma ribbons
         s.arm=orbmat('aroma','#ffa8b8',.9,1.6,9); s.rib=[mesh('rib',np.zeros((60*14,3)),gridfaces(60,14),s.arm) for _ in range(5)]
         # steam
-        s.stm=orbmat('steam','#fff2ea',.35,1.8,16); s.stv=[mesh('stm',np.zeros((30*14,3)),gridfaces(30,14),s.stm) for _ in range(7)]
+        s.stm=orbmat('steam','#fff2ea',.35,2.4,11); s.stv=[mesh('stm',np.zeros((30*14,3)),gridfaces(30,14),s.stm) for _ in range(7)]
         # hearts: boy, dove, pie, mom
         s.hm=[orbmat('heart%d'%i,c,0,3.0) for i,c in enumerate(('#ffc766','#ffc766','#ffc766','#ffc766'))]; s.hc=[orbmat('hc%d'%i,'#ffe9bd',0,2.6) for i in range(4)]
         s.hearts=[(sphere('hrt',s.hm[i],1,32,20),sphere('hrc',s.hc[i],1,24,16)) for i in range(4)]
@@ -382,8 +382,8 @@ class World:
         setv(s.spk,(c[:,None]+s.spd[None]*k[:,None,None]).reshape(-1,3)); s.spk.hide_render=amt<.02
     def steam(s,t,base,amt=1.0):
         for i,o in enumerate(s.stv):
-            u=np.linspace(0,1,30); ph=i*2.4; rr=.075*math.sqrt((i+.5)/7); p=np.c_[base[0]+rr*math.cos(ph)+(.035*np.sin(u*6-t*1.3+ph)+.02*np.sin(u*11-t*1.9+ph*2))*u,base[1]+rr*math.sin(ph)+.03*np.cos(u*5-t*1.1+ph)*u,base[2]+.065+(.20+.05*(i%3))*u]; setv(o,tubev(p,np.maximum(.024*np.sin(np.pi*u)**.8*(.6+.9*u)*(1+.3*np.sin(u*9-t*2+ph)),1e-5),14)); o.hide_render=False
-        s.stm.node_tree.nodes['S'].outputs[0].default_value=.15*amt; s.stm.node_tree.nodes['DR'].inputs['Location'].default_value=(0,0,-t*.11)
+            u=np.linspace(0,1,30); ph=i*2.4; rr=.075*math.sqrt((i+.5)/7); p=np.c_[base[0]+rr*math.cos(ph)+(.035*np.sin(u*6-t*1.3+ph)+.02*np.sin(u*11-t*1.9+ph*2))*u,base[1]+rr*math.sin(ph)+.03*np.cos(u*5-t*1.1+ph)*u,base[2]+.065+(.20+.05*(i%3))*u]; setv(o,tubev(p,np.maximum(.036*np.sin(np.pi*u)**.9*(.6+1.1*u)*(1+.3*np.sin(u*9-t*2+ph)),1e-5),14)); o.hide_render=False
+        s.stm.node_tree.nodes['S'].outputs[0].default_value=.075*amt; s.stm.node_tree.nodes['DR'].inputs['Location'].default_value=(0,0,-t*.11)
     def heart(s,i,p,k,r=.10):
         a,b=s.hearts[i]; on=k>.01
         for o,q in((a,r*(.5+.5*k)),(b,r*.42*(.6+.4*k))): o.hide_render=not on; setm(o,m4(np.eye(3)*q,p))

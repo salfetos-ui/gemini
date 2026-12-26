@@ -18,7 +18,7 @@ class Face:
             e=sphere(N+'ear',s.mskin2,1,24,16,lambda d:np.c_[d[:,0]*.016,d[:,1]*.026-.010*np.exp(-(d[:,1]**2+d[:,2]**2)*6)*0,d[:,2]*.036]*S)
             s.ears.append((e,m4(rot(x*.35,0,x*.12),V(x*.158,.012,-.012)*S)))
         # eyes: a glossy lens laid on the skin; the lids are the edge of the lens, so nothing can ever poke out
-        s.ex,s.ez,s.ew,s.hu,s.hlw,s.ir=(.0625,-.016,.0405,.0465,.0415,.0372) if not female else (.0615,-.012,.0405,.0400,.0330,.0318)
+        s.ex,s.ez,s.ew,s.hu,s.hlw,s.ir=(.0600,-.017,.0328,.0364,.0318,.0290) if not female else (.0615,-.012,.0405,.0400,.0330,.0318)
         em=mat(N+'eye',rough=.10,Coat_Weight=1.0,Coat_Roughness=.03); nt=em.node_tree; P=pr(em); L=nt.links
         def nd(t,**k):
             n=nt.nodes.new(t); [setattr(n,q,v) for q,v in k.items()]; return n
@@ -109,7 +109,7 @@ class Face:
             cz_=np.maximum(s.hu*pf*1.06+.0075,hi+.003); setv(crease,line(cz_,.0002,.0010*env*(1 if s.fem else .8),sx*s.ex+u*s.ew*.92)); setm(crease,H)
             w=surf((sx*s.ex+u*s.ew)*S,(s.ez+tilt+lo)*S,.0006*S); w[:,1]-=bz_*S*.6; setv(lowl,tubev(w,.0011*S*env*(.5+.5*o2),6)); setm(lowl,H); lowl.hide_render=cl>.9
             # brows
-            ub=np.linspace(-1,1,14); bx=sx*(.064+ub*(.034 if not s.fem else .036))*S; bz=((.057 if not s.fem else .055)+.011*br+.009*(1-ub*ub)-(.012*ba)*ub-.005*ub)*S
+            ub=np.linspace(-1,1,14); bx=sx*(.064+ub*(.034 if not s.fem else .036))*S; bz=((.048 if not s.fem else .055)+.011*br+.009*(1-ub*ub)-(.012*ba)*ub-.005*ub)*S
             bp=surf(bx,bz,.003*S); setv(s.brows[i],tubev(bp,np.c_[.0072*S*np.sin(np.linspace(.35,2.95,14))**.7,.0045*S*np.ones(14)]*(.62 if s.fem else 1),10,ref=(0,0,1))[:,:]); setm(s.brows[i],H)
         # mouth
         W=(.036+.013*sm+.010*wd)*S*(1-.12*o); up=.004+.004*o; dn=.0015+.040*o; cur=.016*sm; cz=-.088-.004*o
