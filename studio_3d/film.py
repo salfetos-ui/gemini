@@ -182,6 +182,7 @@ def frames():
     F=set(range(0,int(TOTAL*24),2))
     for a,b in FAST: F|=set(range(int(a*24),int(b*24)+1))
     for c in CUTS[:-1]: k=math.ceil(c*24-1e-6); F|={k,max(k-1,0)}
+    F|=set(json.load(open(HERE+'/extra_frames.json')))   # fast blinks and turns that in-betweening would ghost
     F.add(int(TOTAL*24)-1); return sorted(F)
 if __name__=='__main__':
     out,wh,spp=sys.argv[1:4]; W,H=map(int,wh.split('x')); os.makedirs(out,exist_ok=True)
