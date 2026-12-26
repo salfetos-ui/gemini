@@ -106,7 +106,7 @@ class Film:
         s.pie(t,False); s.D(t,yaw=.95,head=(-.05+.05*math.sin(t*.9),.03,.12*E3(41.3,42.4,t)),puff=.3,blink=max(blink(t,3,3.8),0)); h=s.dove.headpos; s.w.sun.data.energy=3.0; s.w.update_motes(t,h+V(0,.2,0),(.8,.8,.6),.7,.0020)
         s.move(u,(h+V(-.06,-.66,.02),h+V(.02,.0,-.045),50),(h+V(-.035,-.30,.02),h+V(.004,0,.0),50),fst=5.6,focus=h+V(0,-.03,0))
     def s9(s,t,u):   # the space becomes quiet
-        s.pie(t,False); q=E3(44.8,48,t); set_dissolve(.36*q); s.D(t,yaw=.12,puff=.3); s.w.update_motes(t,(-.85,1.3,1.0),(2.2,1.6,1.6),1.0,.0045)
+        s.pie(t,False); q=E3(44.8,48,t); set_sky(.75*q); s.D(t,yaw=.12,puff=.3); s.w.update_motes(t,(-.85,1.3,1.0),(2.2,1.6,1.6),1.0,.0045)
         s.B(t,(-.88,.98,0),math.pi-.12,head=(0,.03,.07*q),face=dict(smile=.55+.3*q,brow=.45,gaze=tuple(s.dove.headpos),blink=max(blink(t,1),0)),hl=dict(p=(.13,-.05,.05)),hr=dict(p=(-.13,-.05,.05))); s.w.heart(0,s.boy.chest,.35*q,.10)
         s.move(u,((1.05,.55,.98),(-.75,1.5,.84),42),((.60,.62,.94),(-.78,1.5,.84),42),fst=4,focus=(-.85,1.3,.85))
     def facecam(s,u,a=(-.42,.72),b=(-.36,.60),z=.02,f=48,fst=3.2):
@@ -119,7 +119,7 @@ class Film:
         s.pie(t,False); k=E3(54.3,56,t); set_sky(.75*k); s.D(t,yaw=-.60,puff=.4+.3*k,head=(.05,.05*math.sin(t*2.2),.05),pitch=.10*k,spread=.10*k); h=s.dove.headpos; s.w.flower_at(SILL+V(0,.30,.26),rot(0,0,t*.12),.13*k+.02,.9*k); s.w.heart(1,s.dove.heart+V(0,.02,0),.25*k,.07); s.move(u,(h+V(.30,-1.25,.02),h+V(0,0,-.07),50),(h+V(.18,-1.02,.0),h+V(0,0,-.06),50),fst=4,focus=h)
     def s12(s,t,u):  # wings of light
         s.pie(t,False); k=E3(57.6,59.0,t); z=.10*k+.02*math.sin(t*1.8)*k; fl=.42+.16*math.sin(t*2.4); s.D(t,pos=SILL+V(0,-.02,z),yaw=-.25,puff=.6,spread=k,show=k,flap=fl,flapv=.4*math.cos(t*2.4),fan=.15+.85*k,pitch=.22*k,feet=1-.6*k,head=(0,.03*math.sin(t*2.2),0)); g_=.9+1.3*k*(1+.12*math.sin(t*3)); s.w.flower_at(SILL+V(0,.34,.32+z),rot(0,0,t*.12),.15+.055*k,g_); s.w.heart(1,s.dove.heart+V(0,.02,0),.3+.5*k,.09)
-        s.w.update_motes(t*1.8,SILL+V(0,-.25,.35),(2.0,1.0,1.4),1.0,.0055); set_dissolve(.34*k); set_sky(.75+.2*k); s.w.dl.data.energy=3.5+3*k; s.w.sun.data.energy=5.5+1.2*k
+        s.w.update_motes(t*1.8,SILL+V(0,-.25,.35),(2.0,1.0,1.4),1.0,.0055); set_sky(.75+.2*k); s.w.dl.data.energy=3.5+3*k; s.w.sun.data.energy=5.5+1.2*k
         s.B(t,(-1.32,.92,0),2.75,head=(0,.12,0),face=dict(smile=.95,brow=.8,open=.30*k,gaze=tuple(s.dove.headpos)),hl=dict(p=(.12,-.14,.12)),hr=dict(p=(-.14,-.08,.06)))
         s.move(u,((-.35,-.35,1.02),(-.88,1.95,.94),36),((-.62,-.10,.96),(-.89,1.95,.98),36),fst=5.6,focus=SILL+V(0,0,.25))
     def s13(s,t,u):  # Pie? How come?
@@ -172,7 +172,7 @@ class Film:
         w.threads(t,H,E3(114.4,117.0,t)); f=E3(115.6,119,t); w.flower_at(hv+V(0,.45,.20),rot(0,0,t*.10),.34*f+.01,1.0*f); w.update_motes(t*1.4,(0,.4,1.1),(4.2,3.2,2.4),1,.0070)
         a=lerp(-.20,.10,u); r=lerp(2.5,3.5,E3(0,1,u)); s.look((.12+math.sin(a)*r,.4-math.cos(a)*r,1.02+.10*u),(.14,.4,lerp(.95,1.10,E3(0,.6,u))),30,8,focus=(0,.2,1))
     def s25(s,t,u):  # stillness
-        k=1-E3(121.6,124.5,t); set_dissolve(.45*k+.0); s.pie(t); g_=lerp(.9,.55,u); s.D(t,yaw=.3); bl=E3(125.4,126.0,t)*(1-E3(127.0,127.6,t)); s.kneel(t,head=(-.2,0,.05),face=dict(smile=.8,gaze=tuple(s.dove.headpos)),hl=dict(p=s.BP+V(.11,.12,.60),world=1,open=1,palm=(-.8,-.4,0),dir=(-.8,-.45,0)))
+        k=1-E3(121.6,124.6,t); set_dissolve(1.06*k); set_sky(k); s.pie(t); g_=lerp(.9,.55,u); s.D(t,yaw=.3); bl=E3(125.4,126.0,t)*(1-E3(127.0,127.6,t)); s.kneel(t,head=(-.2,0,.05),face=dict(smile=.8,gaze=tuple(s.dove.headpos)),hl=dict(p=s.BP+V(.11,.12,.60),world=1,open=1,palm=(-.8,-.4,0),dir=(-.8,-.45,0)))
         s.B(t,s.BP,yawto((-.9,.15)),head=(0,.05,.05),face=dict(smile=lerp(.6,.95,E3(123,126.5,t)),brow=.4,blink=bl,squint=.10,gaze=tuple(V(-2.2,.42,1.02))),hr=dict(p=(-.045,-.155,.165),open=1,palm=(.2,1,0),dir=(.9,-.1,.35)),hl=dict(p=(.13,-.05,.05))); s.w.heart(0,s.boy.chest,g_,.11); s.w.update_motes(t,s.boy.headpos,(1.6,1.2,1.2),1,.0030)
         h=s.boy.headpos; s.move(u,(h+V(-.98,-.05,.02),h+V(0,0,-.09),46),(h+V(-.70,-.04,.02),h+V(0,0,-.045),46),fst=3.2,focus=h+V(-.12,0,0))
     def render(s,t,fn): 
