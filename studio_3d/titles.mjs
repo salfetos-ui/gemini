@@ -1,0 +1,7 @@
+import {createRequire} from 'module'; const r=createRequire(import.meta.url); const {chromium}=r('playwright'); import {pathToFileURL} from 'url'; import path from 'path'; import fs from 'fs';
+const out=process.argv[2], d=path.resolve(import.meta.dirname,'../studio/public'); const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1920,height:1080}});
+const css=fs.readFileSync(d+'/fonts.css','utf8').replace(/url\((['"]?)(?!http|data)\/?([^'")]+)\1\)/g,(m,q,u)=>{const f=path.join(d,u.replace(/^\.?\//,'')); const g=fs.existsSync(f)?f:path.join(d,'fonts',path.basename(u)); return `url(data:font/woff2;base64,${fs.readFileSync(g).toString('base64')})`});
+const st=`${css} body{margin:0;width:1920px;height:1080px;position:relative;font-family:'Cormorant Garamond';color:#fff3d2;text-shadow:0 0 34px rgba(255,205,110,.75),0 2px 14px rgba(20,8,60,.75)} .b{position:absolute;text-align:center;line-height:1}`;
+for(const [n,h] of [['a',`<div class=b style="left:60px;width:560px;top:400px;font-size:118px;font-weight:600">Книга<br>Ведмедів</div>`],['b',`<div class=b style="right:60px;width:560px;top:372px"><div style="font-size:62px;font-style:italic;font-weight:500;margin-bottom:14px">казка</div><div style="font-size:128px;font-weight:700">Пирожок</div></div>`]]){
+ await p.setContent(`<style>${st}</style>${h}`); await p.evaluate(()=>document.fonts.ready); await p.waitForTimeout(300); await p.screenshot({path:`${out}/title_${n}.png`,omitBackground:true}); }
+await b.close();
