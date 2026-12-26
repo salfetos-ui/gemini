@@ -66,12 +66,47 @@ for k,t0 in LINES.items():
 room=np.stack([fftconvolve(voc[:,c],ir[:int(1.0*SR),c])[:N] for c in(0,1)],1); voc=voc+room*.055
 def sfx(n,t0,g,a=0,b=None,fi=.05,fo=.4):
     x=load(f'{A}/sfx/{n}.mp3')[int(a*SR):None if b is None else int(b*SR)].copy(); m=len(x); e=np.minimum(np.arange(m)/(fi*SR),1)*np.minimum((m-np.arange(m))/(fo*SR),1); x*=e[:,None]*g/(np.abs(x).max()+1e-6); i=int(t0*SR); n=min(m,N-i); fx[i:i+n]+=x[:n]
-sfx('sfx_magic_chime',1.0,.10); sfx('sfx_footsteps',12.8,.16,0,2.7); 
+sfx('sfx_magic_chime',1.0,.10)
 for q in range(9,33,4): sfx('sfx_kitchen_warm',q+.6,.045,fi=1,fo=1)
-sfx('sfx_dove_wings',36.0,.22,0,2.6); sfx('sfx_magic_chime',38.2,.06); sfx('sfx_dove_wings',57.5,.12,0,1.6); sfx('sfx_magic_chime',57.8,.09); sfx('sfx_footsteps',75.8,.12,0,1.5,fo=.3); sfx('sfx_dove_wings',113.4,.12,0,2.8); sfx('sfx_magic_chime',117,.07); sfx('sfx_magic_chime',133,.06)
+sfx('sfx_dove_wings',36.0,.22,0,2.6); sfx('sfx_magic_chime',38.2,.06); sfx('sfx_dove_wings',57.5,.12,0,1.6); sfx('sfx_magic_chime',57.8,.09); sfx('sfx_dove_wings',113.4,.12,0,2.8); sfx('sfx_magic_chime',117,.07); sfx('sfx_magic_chime',133,.06)
+# ---- foley made for this film: every sound sits on the frame where the action happens
+def band(x,a,b): return sosfilt(butter(2,[a,b],'band',fs=SR,output='sos'),x)
+def nz_(d): return rng.normal(size=int(d*SR))
+fol=np.zeros((N,2))
+def footfalls(t0,t1,p0,p1,stride,ease,hipw=.052):
+    """the same step grid as walk() in film.py: times at which a foot touches the floor, with its place on the way"""
+    L=float(np.linalg.norm(np.array(p1,float)-np.array(p0,float))); n=max(2,round(L/(stride*1.65))); u=np.linspace(0,1,4001); q=u*u*(3-2*u) if ease=='s' else 1-(1-u)**1.8
+    return [(t0+(t1-t0)*float(np.interp((k+.96)/n,q,u)),p0[0]+(p1[0]-p0[0])*(k+1)/n) for k in range(n)]
+def step(t0,g,pan,hard):
+    t=T(.22); th=np.sin(2*np.pi*(95 if hard else 78)*t*(1-.25*t/.22))*np.exp(-t*38); tap=band(nz_(.22),500 if hard else 260,2600 if hard else 1300)*np.exp(-t*(70 if hard else 48))
+    put(fol,(th*.8+tap*.9)*rng.uniform(.8,1.1),t0,g,pan)
+for a,g,hard in(((12.7,15.6,(-3.7,-.35,0),(-.95,-.05,0),.17,True),.11,False),((26.0,29.3,(1.30,1.12,0),(-.10,.22,0),.19,'s'),.075,True),((33.2,35.9,(-.95,-.05,0),(-.88,.92,0),.11,'s'),.055,False),((75.8,77.3,(-.85,.95,0),(-.12,.18,0),.14,True),.10,False)):
+    for t0,x in footfalls(*a): step(t0,g*(1 if x>-3 else .6),np.clip(x/3,-.8,.8),hard)
+def rustle(t0,d,g,a=700,b=5200,pan=0):          # cloth, hair, paper: breathing noise
+    t=T(d); e=np.sin(np.pi*np.clip(t/d,0,1))**1.4*(.55+.45*np.interp(t,np.linspace(0,d,max(4,int(d*14))),rng.random(max(4,int(d*14))))); put(fol,band(nz_(d),a,b)[:len(t)]*e,t0,g,pan)
+rustle(1.0,1.7,.045,900,6500); rustle(6.45,.75,.075,1500,9000); put(fol,band(nz_(.06),900,5000)*np.exp(-T(.06)*60),7.5,.08)     # book opens, page turns and lands
+rustle(29.8,1.1,.05,400,2600); rustle(31.0,.7,.03,500,3000); rustle(76.9,.6,.03,500,3000); rustle(86.6,1.0,.035,400,2600)            # mom kneels, hugs
+for q in range(3): rustle(83.35+q*1.66*.5*1.0,.75,.032,1800,7000,.1)                                                                    # palm over the curls
+rustle(18.15,.95,.028,900,4200,-.2)                                                                                                    # he breathes the scent in
+for q in np.arange(9.9,16.9,.1745*5): put(fol,(np.sin(2*np.pi*1420*T(.35))*np.exp(-T(.35)*22)+.5*np.sin(2*np.pi*2310*T(.35))*np.exp(-T(.35)*34)),q+rng.uniform(-.05,.05),.0085,.45); rustle(q,.7,.010,250,1500,.45)   # spoon in the pot
+def coo(t0,g,pan=-.3):
+    for a,d,f0 in((0,.20,430),(.27,.62,505),(1.0,.34,455)):
+        t=T(d); w=f0*(1+.07*np.sin(np.pi*t/d))*(1+.018*np.sin(2*np.pi*27*t)); ph=2*np.pi*np.cumsum(w)/SR; put(fol,(np.sin(ph)+.16*np.sin(2*ph))*np.sin(np.pi*t/d)**.8,t0+a,g,pan)
+coo(38.35,.030); coo(48.0,.022); coo(72.0,.024); coo(105.4,.022,0)
+# air of the place: garden birds through the window, a soft room
+def bird(t0,g,pan):
+    f0=rng.uniform(2600,4300)
+    for k in range(rng.integers(2,6)):
+        d=rng.uniform(.05,.12); t=T(d); w=f0*(1+rng.uniform(-.16,.22)*t/d+.03*k); put(fol,np.sin(2*np.pi*np.cumsum(w)/SR)*np.sin(np.pi*t/d)**2,t0+k*rng.uniform(.10,.16),g*rng.uniform(.5,1),pan)
+t_=10.2
+while t_<128:
+    if not(57<t_<64 or 93.2<t_<95 or 114<t_<123): bird(t_,.0085,rng.uniform(-.8,.1))
+    t_+=rng.uniform(1.1,3.4)
+air=band(nz_(TOTAL)[:N],120,900)*np.interp(np.arange(N)/SR,[0,9.6,10.6,113.5,117,121.6,124,129.5,131],[.0,0,1,1,0,0,1,1,0]); fol+=np.stack([air,np.roll(air,4000)],1)*.0022
+fv=np.stack([fftconvolve(fol[:,c],ir[:int(.7*SR),c])[:N] for c in(0,1)],1); fx+=fol+fv*.10
 e=np.abs(voc).max(1); w=int(.05*SR); e=np.convolve(e,np.ones(w)/w,'same')[::480]; act=np.convolve((e>.012).astype(float),np.hanning(61)/np.hanning(61).sum(),'same'); act=np.interp(np.arange(N)/480,np.arange(len(act)),np.minimum(act*1.5,1)); duck=1-.62*act
-music*=.115/np.sqrt((music[int(113*SR):int(121*SR)]**2).mean()); lvl=np.interp(np.arange(N)/SR,[0,1.5,100,104,113,120,122,130,135.5,TOTAL],[0,1,1,1,1,1,.85,.9,.9,0]); out=voc+fx+music*(duck*lvl)[:,None]
+music*=.115/np.sqrt((music[int(113*SR):int(121*SR)]**2).mean()); lvl=np.interp(np.arange(N)/SR,[0,1.5,48.4,49.6,50.4,52.5,92.6,93.8,94.7,96.5,99.4,100.3,101.0,102.6,113,120,122.4,124.5,128.6,130.4,135.5,TOTAL],[0,1,1,.16,.16,1,1,.10,.10,.9,.9,.12,.12,1,1,1,.55,.30,.30,.9,.9,0]); out=voc+fx+music*(duck*lvl)[:,None]
 o=sys.argv[1]; x=out/np.abs(out).max()*.89; w_=wave.open(o+'.raw.wav','wb'); w_.setnchannels(2); w_.setsampwidth(2); w_.setframerate(SR); w_.writeframes((x*32767).astype('<i2').tobytes()); w_.close()
-subprocess.run(['ffmpeg','-v','error','-y','-i',o+'.raw.wav','-af','loudnorm=I=-16:TP=-1.5:LRA=13','-ar','48000',o],check=True); os.remove(o+'.raw.wav')
+subprocess.run(['ffmpeg','-v','error','-y','-i',o+'.raw.wav','-af','loudnorm=I=-14:TP=-1.5:LRA=13','-ar','48000',o],check=True); os.remove(o+'.raw.wav')
 for n,b in(('voice',voc),('music',music*(duck*lvl)[:,None])):
     print(n,[round(20*np.log10(np.sqrt((b[int(q*SR):int((q+6)*SR)]**2).mean())+1e-9)) for q in range(0,132,6)])
