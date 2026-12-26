@@ -80,7 +80,7 @@ class Film:
         w.visible(True); w.hideprops(); s.boy.press(); w.petals(t); w.update_curtains(t); w.update_motes(t,(-.4,.9,1.1),(4.5,2.6,2.2),.6); getattr(s,'s%d'%i)(t,u)
     def bearshot(s,t,u,i):
         w=s.w; w.visible(False); set_sky(1); B=s.bear; w.bg.inputs[1].default_value=1.0; [setattr(l,'hide_render',False) for l in s.bl]
-        if i==0: op=E3(1.0,2.8,t); hd=(.06*math.sin(t*.7),-.30+.30*E3(2.6,4.2,t)-.12*E3(7,8.4,t),.05*math.sin(t*.8)); bl=max(blink(t,4,3.4),0); leaf=E3(6.4,7.7,t); L=op*(1+4*E3(8.2,9.6,t))
+        if i==0: op=E3(1.0,2.8,t); hd=(.06*math.sin(t*.7),-.30+.30*E3(2.6,4.2,t)-.12*E3(7,8.4,t),.05*math.sin(t*.8)); bl=max(blink(t,4,3.4),0); leaf=E3(6.4,7.7,t); L=op*(1+4*E3(8.2,9.6,t)); op=.52+.48*op
         else:
             q=t-CUTS[i]; op=1; hd=(.05*math.sin(t*.7),-.22+.24*E3(2.0,3.4,q),.10*E3(3.6,4.3,q)); bl=max(blink(t,4,3.4)*(q<3.2),E3(4.1,4.35,q)*(1-E3(4.9,5.2,q))); leaf=0; L=op
         B.visible(True); B.update(dict(pos=(0,0,.012*math.sin(t*1.5)),head=hd,blink=bl,open=op,leaf=leaf,gaze=(0,-.15*(1-E3(3,4,t)) if i==0 else 0)))
