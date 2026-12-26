@@ -151,16 +151,16 @@ class Film:
     MP=V(.29,.32,0); BP=V(-.12,.18,0)
     def s16(s,t,u):  # runs to mom, points at the dove
         s.pie(t); pos,f,sw,bob=walk(t,75.8,77.3,(-.85,.95,0),s.BP,.14,.07); r=1-E3(76.9,77.5,t); s.D(t,yaw=.35,head=(.2,0,.1)); pt=E3(77.8,78.3,t)*(1-E3(80.4,81.0,t)); y1=yawto(s.BP-V(-.85,.95,0)); y2=yawto((.80,-.42)); tug=E3(80.6,81.2,t)
-        s.M(t,s.MP,lerp(yawto((.5,-1)),yawto((-.85,-.42)),E3(75.9,76.7,t)),lean=.14*E3(76.5,77.5,t),head=(lerp(0,-.30,pt),-.26*E3(76.3,77,t)+.06*pt,.05),face=dict(smile=.75,brow=.5+.4*pt,gaze=tuple(lerp(pos+V(0,0,.82),SILL+V(0,0,.3),pt*.85))),hl=hmix(dict(p=(.17,-.14,.03)),dict(p=(.07,-.215,.20),dir=(-.8,-.2,.45),palm=(-.2,1,0),pose='heart'),E3(77.8,78.5,t)),hr=dict(p=(-.17,-.17,.05)))
+        s.M(t,s.MP,lerp(yawto((.5,-1)),yawto((-.85,-.42)),E3(75.9,76.7,t)),lean=.14*E3(76.5,77.5,t),head=(lerp(0,-.04,pt),-.26*E3(76.3,77,t)+.06*pt,.05),face=dict(smile=.75,brow=.5+.4*pt,gaze=tuple(lerp(pos+V(0,0,.82),SILL+V(0,0,.3),pt*.18))),hl=hmix(dict(p=(.17,-.14,.03)),dict(p=(.07,-.215,.20),dir=(-.8,-.2,.45),palm=(-.2,1,0),pose='heart'),E3(77.8,78.5,t)),hr=dict(p=(-.19,-.03,-.02)))
         A=dict(p=V(-.15,.10*sw*r-.05,.05)); P_=dict(p=(-.292,.020,.345),dir=(-.86,.30,.42),palm=(0,-.4,-1),pose='point')
-        s.B(t,pos+V(0,0,.018*bob),lerp(y1,y2,1-r),dz=-.02,lean=.16*r,twist=.14*sw*r-.18*pt,fr=f[0],fl=f[1],head=(.42*(1-r)-.55*pt*(1-E3(78.9,79.4,t)),.22*(1-r),.08*E3(79.4,79.9,t)),face=dict(smile=.55,brow=.7,gaze=tuple(lerp(s.mom.headpos,SILL+V(0,0,.25),pt*(1-E3(78.9,79.4,t))))),hr=hmix(A,P_,pt),hl=hmix(dict(p=V(.15,-.10*sw*r-.05,.05)),CH['l'],pt))
+        s.B(t,pos+V(0,0,.018*bob),lerp(y1,y2,1-r),dz=-.02,lean=.16*r,twist=.14*sw*r-.18*pt,fr=f[0],fl=f[1],head=(-.10*(1-r)-.10*pt*(1-E3(78.9,79.4,t)),.22*(1-r),.08*E3(79.4,79.9,t)),face=dict(smile=.55,brow=.7,gaze=tuple(lerp(s.mom.headpos,SILL+V(0,0,.25),pt*(1-E3(78.9,79.4,t))))),hr=hmix(A,P_,pt),hl=hmix(dict(p=V(.15,-.10*sw*r-.05,.05)),CH['l'],pt))
         s.move(u,((-.08,-2.25,1.12),(.05,.5,.86),34),((.06,-1.90,1.08),(.12,.4,.92),35),fst=5.6,focus=(.1,.3,.9))
     def stroke(s,t,k):
         """palm glides over the crown: contact point, normal, tangent (all world)"""
         h=s.boy.H[:3,3]; e=nz((s.BP-s.MP)*V(1,1,0)); a=.10+.42*math.sin((t-83.2)*1.9)*E3(83.2,84.0,t); n=nz(e*math.sin(a)+V(0,0,1)*math.cos(a)); tan=nz(e*math.cos(a)-V(0,0,1)*math.sin(a)); return h+e*.200*math.sin(a)+V(0,0,.218*math.cos(a)),n,tan
     def s17(s,t,u):  # mom smiles, strokes his head
-        s.pie(t); s.D(t,yaw=.35,head=(.2,0,.05)); k=E3(82.3,83.3,t); s.B(t,s.BP,yawto((.86,-.28)),head=(.22,.20-.14*k,.07*k*math.sin(t*1.9)),face=dict(smile=.6+.35*k,brow=.4,squint=.10*k,blink=max(blink(t,1),k*(E3(83.9,84.4,t)*(1-E3(85.6,86.1,t)))),gaze=tuple(s.MP+V(-.1,-.1,1.25))),hl=CH['l'],hr=HANG['r'])
-        F_=(-.86,-.30); c,n,tn=s.stroke(t,k); wr=c+n*.030-tn*.052; st0=s.MP+V(-.16,-.20,.86); mid=lerp(st0,wr,.55)+V(.03,-.02,.24); w_=(1-k)**2*st0+2*k*(1-k)*mid+k*k*wr; ct=E3(.82,1,k)
+        s.pie(t); s.D(t,yaw=.35,head=(.2,0,.05)); k=E3(82.3,83.3,t); s.B(t,s.BP,yawto((.86,-.28)),head=(-.06,.20-.14*k,.07*k*math.sin(t*1.9)),face=dict(smile=.6+.35*k,brow=.4,squint=.10*k,blink=max(blink(t,1),k*(E3(83.9,84.4,t)*(1-E3(85.6,86.1,t)))),gaze=tuple(s.MP+V(-.1,-.1,1.25))),hl=CH['l'],hr=HANG['r'])
+        F_=(-.86,-.30); c,n,tn=s.stroke(t,k); wr=c+n*.030-tn*.052; st0=s.MP+V(-.06,-.27,.90); mid=lerp(st0,wr,.55)+V(.03,-.02,.24); w_=(1-k)**2*st0+2*k*(1-k)*mid+k*k*wr; ct=E3(.82,1,k)
         s.M(t,s.MP,yawto(F_),lean=.24*k,dz=-.05*k,head=(.08,-.22,.08),fr=dict(p=(-.07,-.05*k,0)),face=dict(smile=.9,brow=.45,gaze=tuple(s.boy.headpos)),hl=dict(p=w_,world=1,pose=('relax','stroke',k),dir=lerp(V(-.5,-.3,-.6),s.mom_local(tn,F_),E3(.25,.95,k)),palm=lerp(V(-1,0,0),s.mom_local(-n,F_),E3(.25,.95,k))),hr=dict(p=(-.165,-.02,-.03)))
         if ct>.01: s.boy.press(c+n*.008,n,.095,.002*ct)
         s.move(u,((.02,-2.00,1.16),(.08,.3,1.05),36),((.06,-1.74,1.12),(.08,.3,1.05),37),fst=4,focus=(.0,.15,1))
