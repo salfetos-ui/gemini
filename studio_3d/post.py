@@ -32,7 +32,7 @@ def final(k):
     return (np.clip(x,0,1)*255+.5).astype(np.uint8).tobytes()
 if __name__=='__main__':
     a,b=(float(sys.argv[5]),float(sys.argv[6])) if len(sys.argv)>6 else (0,TOTAL); K=range(int(a*24),int(b*24))
-    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1920x1080','-r','24','-i','-','-ss',str(a),'-t',str(b-a),'-i',WAV,'-c:v','libx264','-crf','18','-preset','medium','-maxrate','14M','-bufsize','28M','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',OUT],stdin=subprocess.PIPE)
+    p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1920x1080','-r','24','-i','-','-ss',str(a),'-t',str(b-a),'-i',WAV,'-c:v','libx264','-crf','20','-preset','slow','-maxrate','5000k','-bufsize','10M','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-movflags','+faststart','-shortest',OUT],stdin=subprocess.PIPE)
     with Pool(4) as P:
         for fr in P.imap(final,K,chunksize=2): p.stdin.write(fr)
     p.stdin.close(); p.wait()

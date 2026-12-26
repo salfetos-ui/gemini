@@ -48,9 +48,10 @@ def dissolving(m,strength=1.0):
     g_=N(nt,'ShaderNodeNewGeometry'); vm=N(nt,'ShaderNodeVectorMath',operation='SCALE'); vm.inputs['Scale'].default_value=-1; L.new(g_.outputs['Incoming'],vm.inputs[0])
     n0=len(SKY); c=sky(nt,vm.outputs[0]); v=SKY.pop(); v.outputs[0].default_value=1
     d=N(nt,'ShaderNodeValue'); d.outputs[0].default_value=0; DIS.append(d)
-    ns=N(nt,'ShaderNodeTexNoise'); ns.inputs['Scale'].default_value=1.3; ns.inputs['Detail'].default_value=4; L.new(g_.outputs['Position'],ns.inputs['Vector'])
-    th=math_(nt,'MULTIPLY_ADD',d.outputs[0],1.25,-.13); f=math_(nt,'MULTIPLY',math_(nt,'SUBTRACT',th,math_(nt,'MULTIPLY_ADD',ns.outputs[0],1.6,-.3)),7,clamp=True)
-    edge=math_(nt,'MULTIPLY',math_(nt,'MULTIPLY',f,math_(nt,'SUBTRACT',1,f)),7)
+    ns=N(nt,'ShaderNodeTexNoise'); ns.inputs['Scale'].default_value=.6; ns.inputs['Detail'].default_value=0; L.new(g_.outputs['Position'],ns.inputs['Vector'])
+    # broad, soft veil of light: the surface turns translucent as a whole, slightly earlier here than there
+    nn=math_(nt,'MULTIPLY_ADD',ns.outputs[0],1.6,-.3,clamp=True); f=math_(nt,'SUBTRACT',math_(nt,'MULTIPLY',d.outputs[0],1.6),math_(nt,'MULTIPLY',nn,.6),clamp=True)
+    edge=math_(nt,'MULTIPLY',math_(nt,'MULTIPLY',f,math_(nt,'SUBTRACT',1,f)),1.2)
     em=N(nt,'ShaderNodeEmission'); L.new(mixc(nt,math_(nt,'MULTIPLY',edge,.6,clamp=True),c,'#ffd48a'),em.inputs[0]); em.inputs[1].default_value=1.0; mx=N(nt,'ShaderNodeMixShader'); L.new(f,mx.inputs[0]); L.new(bs,mx.inputs[1]); L.new(em.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],o.inputs[0]); return m
 def set_dissolve(x):
     for d in DIS: d.outputs[0].default_value=float(x)

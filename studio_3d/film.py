@@ -68,7 +68,7 @@ class Film:
         w=s.w; w.visible(False); set_sky(1); B=s.bear; w.bg.inputs[1].default_value=1.0; [setattr(l,'hide_render',False) for l in s.bl]
         if i==0: op=E3(1.0,2.8,t); hd=(.06*math.sin(t*.7),-.30+.30*E3(2.6,4.2,t)-.12*E3(7,8.4,t),.05*math.sin(t*.8)); bl=max(blink(t,4,3.4),0); leaf=E3(6.4,7.7,t); L=op*(1+4*E3(8.2,9.6,t))
         else:
-            q=t-CUTS[i]; op=1-E3(1.2,3.0,q); hd=(.05*math.sin(t*.7),-.22+.24*E3(2.0,3.4,q),.10*E3(3.6,4.3,q)); bl=max(blink(t,4,3.4)*(q<3.2),E3(4.1,4.35,q)*(1-E3(4.9,5.2,q))); leaf=0; L=op
+            q=t-CUTS[i]; op=1; hd=(.05*math.sin(t*.7),-.22+.24*E3(2.0,3.4,q),.10*E3(3.6,4.3,q)); bl=max(blink(t,4,3.4)*(q<3.2),E3(4.1,4.35,q)*(1-E3(4.9,5.2,q))); leaf=0; L=op
         B.visible(True); B.update(dict(pos=(0,0,.012*math.sin(t*1.5)),head=hd,blink=bl,open=op,leaf=leaf,gaze=(0,-.15*(1-E3(3,4,t)) if i==0 else 0)))
         s.bl[2].data.energy=1.6+7.5*L; w.update_motes(t*2.2,(0,-.55,.15),(1.3,.7,1.5),.35+.6*op,.0050)
         if i==0: s.move(E3(0,9.6,t)*.6+.4*E3(7.6,9.6,t),((0.10,-3.1,.16),(0.02,0,.07),40),((0,-1.45,.42),(0,-.48,-.36),40),fst=5.6,focus=(0,-.33,0))
@@ -161,7 +161,7 @@ class Film:
         h=s.boy.headpos; s.move(u,(h+V(-.95,-.42,.05),h+V(0,0,-.13),44),(h+V(-.78,-.36,.05),h+V(0,0,-.11),45),fst=4,focus=h)
     def s21(s,t,u): s.trio(t,(1,E3(105,106.6,t)*1.1,0,0)); s.w.update_motes(t,SILL+V(0,0,.3),(1.2,1,1),1,.0030); h=s.dove.heart; s.move(u,(h+V(-.38,-.98,.12),h+V(0,0,.03),50),(h+V(-.30,-.78,.11),h+V(0,0,.035),50),fst=4,focus=h)
     def s22(s,t,u): s.trio(t,(1,1,E3(108,109.4,t)*1.1,0)); p=s.H4[2]; s.w.update_motes(t,p,(.8,.8,.8),1,.0025); s.move(u,(p+V(-.42,-.62,.36),p+V(0,0,.0),44),(p+V(-.28,-.52,.31),p+V(0,0,.01),45),fst=4,focus=p)
-    def s23(s,t,u): s.trio(t,(1,1,1,E3(111,112.2,t)*1.1)); h=s.mom.headpos; s.move(u,(h+V(-.22,-1.20,.0),h+V(-.06,0,-.16),38),(h+V(-.24,-1.02,.0),h+V(-.06,0,-.15),39),fst=4,focus=h)
+    def s23(s,t,u): s.trio(t,(1,1,1,E3(111,112.2,t)*1.1)); s.kneel(t,head=(.36,-.02,.07),face=dict(smile=.9,brow=.4,lid=.09,gaze=tuple(s.boy.headpos+V(0,0,.05))),hl=dict(p=s.BP+V(.11,.12,.60),world=1,open=1,palm=(-.8,-.4,0),dir=(-.8,-.45,0)),hr=dict(p=(-.16,-.16,.05))); h=s.mom.headpos; s.move(u,(h+V(-.22,-1.20,.0),h+V(-.06,0,-.16),38),(h+V(-.24,-1.02,.0),h+V(-.06,0,-.15),39),fst=4,focus=h)
     def s24(s,t,u):  # everything is one light
         w=s.w; k=E3(114.6,118.6,t); set_dissolve(1.06*k); set_sky(k); w.sun.data.energy=lerp(5.5,2.5,k); w.key.data.energy=lerp(46,66,k); w.fill.data.energy=lerp(20,34,k); c=V(.02,.95,1.05); hv=V(.0,.78,1.38)
         p=s.pie(t); q=E3(113.6,116.6,t); up=E3(113.4,114.0,t); pos=(1-q)**2*SILL+2*q*(1-q)*(SILL+V(.1,-.2,.9))+q*q*(hv+V(0,0,.03*math.sin(t*1.7))); ph=2*np.pi*(t-113.4)*lerp(3.0,.45,q); fl=lerp(.35+.65*math.sin(ph),.42+.16*math.sin(t*2.2),q)

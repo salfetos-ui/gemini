@@ -1,3 +1,27 @@
+# Книга Ведмедів · казка «Пирожок»
+
+**Новий 3D-мультфільм:** [`output/kazka_pyrozhok_3d_1080p.mp4`](output/kazka_pyrozhok_3d_1080p.mp4) – 1920×1080, 24 к/с, 2 хв 18 с, зі звуком.
+
+Усе створено кодом у `studio_3d/` (Blender/Cycles через `bpy`): персонажі, кухня, космос, рух, губи під голос, музика.
+
+| Файл | Що робить |
+|---|---|
+| `lib.py`, `people.py`, `creatures.py`, `world.py` | інструменти; хлопчик і мама; голуб і ведмідь; кухня, сад, небо, світло |
+| `film.py` | режисура: таймлайн, репліки, 27 планів, камера |
+| `sound.py` | музика, голоси, звуки → `mix.wav` |
+| `titles.mjs`, `post.py` | титри; проміжні кадри, сяйво, колір, збирання MP4 |
+
+```bash
+cd studio_3d
+python3 film.py /tmp/f 1280x720 5 1/2 & python3 film.py /tmp/f 1280x720 5 2/2 & wait
+python3 sound.py /tmp/mix.wav && node titles.mjs /tmp
+python3 post.py /tmp/f /tmp/mix.wav /tmp ../output/kazka_pyrozhok_3d_1080p.mp4
+```
+
+---
+
+## Попередня версія
+
 # 🥧 Казка «Пирожок» — Live2D Painterly Feature-Film Short (v3)
 
 > **Книга Ведмедів. Казки для дітей — Казка 1**
