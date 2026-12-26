@@ -1,4 +1,5 @@
 """White dove with articulated feathered wings, and the story-telling bear."""
+import os
 from lib import *
 from people import hairmat,g
 from scipy.ndimage import gaussian_filter1d as gf
@@ -54,7 +55,7 @@ class Dove:
         back=nz(a-c); N=nz(np.cross(b-a+1e-7,c-a)); ctr=G[i].mean(1); N*=np.sign((N*(P-ctr)).sum(1))[:,None]
         L=(np.interp(s.di,[0,14,24,30,39],[.018,.017,.012,.006,.0045])*s.dl)[:,None]
         t=np.array([0,.33,.66,1.0]); S=P[:,None]+L[:,None]*(N[:,None]*(t*.34*(1-.5*t))[None,:,None]+(back+s.dr)[:,None]*(t**1.3*.85)[None,:,None])
-        S=np.where((np.linalg.norm(S-s.ec[0],axis=2).min(1)<.0165)[:,None,None]|(np.linalg.norm(S-s.ec[1],axis=2).min(1)<.0165)[:,None,None],P[:,None]*0+ctr[:,None],S); s.down.data.attributes['position'].data.foreach_set('vector',S.astype(np.float32).ravel()); s.down.data.update_tag(); setm(s.down,M)
+        S=np.where((np.linalg.norm(S-s.ec[0],axis=2).min(1)<.0192)[:,None,None]|(np.linalg.norm(S-s.ec[1],axis=2).min(1)<.0192)[:,None,None],P[:,None]*0+ctr[:,None],S); s.down.data.attributes['position'].data.foreach_set('vector',S.astype(np.float32).ravel()); s.down.data.update_tag(); setm(s.down,M)
     def visible(s,v):
         for o in s.parts: o.hide_render=not v; o.hide_viewport=not v
     def update(s,p):
@@ -75,7 +76,7 @@ class Dove:
         # beak
         o=p.get('beak',0); t=np.linspace(0,1,12)
         U=np.c_[0*t,-.032-.029*t,-.0025+.004*np.sin(t*2.2)-.007*t**2.2]; setv(s.bu,tubev(U,np.c_[.0095*(1-t)**.62+.0006,.0072*(1-t)**.62+.0006],12,ref=(0,0,1))); setm(s.bu,M@H@m4(rot(0,.10*o),(0,0,0)))
-        L=np.c_[0*t,-.030-.024*t,-.0095-.003*t]; setv(s.bl,tubev(L,np.c_[.0078*(1-t)**.6+.0005,.0042*(1-t)**.6+.0005],12,ref=(0,0,1))); setm(s.bl,M@H@m4(rot(0,-.42*o),(0,0,-.001*o)))
+        tl=t*.90; zu=-.0025+.004*np.sin(tl*2.2)-.007*tl**2.2; ru=.0072*(1-tl)**.62+.0006; L=np.c_[0*t,-.030-.026*t,zu-ru*.78-.0006]; setv(s.bl,tubev(L,np.c_[.0080*(1-t)**.6+.0005,.0040*(1-t)**.6+.0005],12,ref=(0,0,1))); setm(s.bl,M@H@m4(rot(0,-.42*o),(0,0,-.001*o)))
         # eyes
         bl=p.get('blink',0)
         for i,sx in enumerate((-1,1)):
@@ -133,14 +134,14 @@ class Bear:
             return P[:,None]+l*(N[:,None]*t*.55+(C[:,None]+j)*t**1.5*.75)
         mzf=lambda d:(np.exp(-((d-nz((0,-1,-.30)))**2).sum(1)/(2*.20**2))>.35)
         comb=lambda d:np.c_[d[:,0]*1.2,.8+0*d[:,0],-.25+d[:,2]*.3]
-        eyek=lambda d:(np.abs(np.abs(d[:,0])-.36)**2+(d[:,2]-.12)**2>.012)|(d[:,1]>0)
-        H.append(hair('Bf',fur(shape,30000,.050,fm,lambda d:~mzf(d)&eyek(d),comb),fm,.0016,.0004)); H.append(hair('Bmz',fur(shape,9000,.026,mz,lambda d:mzf(d),comb),mz,.0014,.0004))
+        eyek=lambda d:(np.abs(np.abs(d[:,0])-.36)**2+(d[:,2]-.12)**2>.026)|(d[:,1]>0)
+        H.append(hair('Bf',fur(shape,64000,.040,fm,lambda d:~mzf(d)&eyek(d),comb),fm,.00092,.0003)); H.append(hair('Bmz',fur(shape,20000,.021,mz,lambda d:mzf(d),comb),mz,.0008,.0003))
         for sx in(-1,1):
-            ef=lambda d,sx=sx:d*V(.095,.05,.095)+V(sx*.215,.02,.205); H.append(sphere('Be',base,1,32,20,ef)); H.append(hair('Bef',fur(ef,5000,.035,fm,lambda d:np.ones(len(d),bool),lambda d:d*.6),fm,.0015,.0004))
+            ef=lambda d,sx=sx:d*V(.095,.05,.095)+V(sx*.215,.02,.205); H.append(sphere('Be',base,1,32,20,ef)); H.append(hair('Bef',fur(ef,10000,.026,fm,lambda d:np.ones(len(d),bool),lambda d:d*.6),fm,.0009,.0003))
         nm=mat('Bn','#20130f',.22,Coat_Weight=.8); nose=sphere('Bnose',nm,1,32,20,lambda d:np.c_[d[:,0]*.052*(1+.25*d[:,2]),d[:,1]*.030-.415,d[:,2]*.034-.075]); H.append(nose)
-        em=mat('Bey','#1c0d06',.05,Coat_Weight=1.0,emit=.08,emit_color='#8a4a1a'); hl=glow('Bhl','#fff4dd',3); s.ey=[]
+        em=mat('Bey','#2a1208',.05,Coat_Weight=1.0,emit=.16,emit_color='#a8591f'); hl=glow('Bhl','#fff4dd',3); s.ey=[]
         for sx in(-1,1):
-            c=V(sx*.108,-.262,.030); s.ey.append((sx,c,sphere('Beb',em,.034,32,20),sphere('Bh1',hl,.0075,12,8),sphere('Bh2',hl,.0038,10,6),mesh('Blid',np.zeros((22*14,3)),gridfaces(22,14,closed=False),mat('Bl','#7a4826',.8))))
+            c=V(sx*.108,-.250,.036); s.ey.append((sx,c,sphere('Beb',em,.047,36,24),sphere('Bh1',hl,.0115,14,10),sphere('Bh2',hl,.0055,10,6),mesh('Blid',np.zeros((22*14,3)),gridfaces(22,14,closed=False),mat('Bl','#7a4826',.8))))
         s.mouth=tube('Bmo',smoothpath([(-.062,-.355,-.148),(-.030,-.385,-.168),(0,-.398,-.156),(.030,-.385,-.168),(.062,-.355,-.148)],24),np.full(24,.0042),mat('Bmm','#2a1510',.5),8); H.append(s.mouth)
         s.Hs=H
         # hat
@@ -161,21 +162,28 @@ class Bear:
         star(.062,.12,0,.36,True)
         for a,uu,r in((-.85,.24,.030),(.95,.27,.034),(-.45,.50,.022),(.72,.52,.024),(-.1,.64,.018),(-1.3,.42,.020),(.35,.20,.018),(-.30,.21,.016)): star(r,a,0,uu)
         # body
-        bf=lambda d:d*V(.40,.30,.42)+V(0,.08,-.60); s.parts+= [sphere('Bbd',base,1,48,30,bf)]; s.bodyfur=hair('Bbf',fur(bf,26000,.06,fm,lambda d:(d[:,2]>-.6)&(d[:,1]<.4),lambda d:np.c_[d[:,0]*.3,0*d[:,0],-1+0*d[:,0]]),fm,.0018,.0005)
-        cloak=mat('Clk','#23379a',.7,Sheen_Weight=.6,Sheen_Tint='#9fb2ff'); th=np.linspace(-2.35,2.35,60); vs=[]
+        bf=lambda d:d*V(.40,.30,.42)+V(0,.08,-.60); s.parts+= [sphere('Bbd',base,1,48,30,bf)]; s.bodyfur=hair('Bbf',fur(bf,52000,.055,fm,lambda d:(d[:,2]>-.6)&(d[:,1]<.4),lambda d:np.c_[d[:,0]*.3,0*d[:,0],-1+0*d[:,0]]),fm,.0011,.0004)
+        cloak=mat('Clk','#23379a',.7,Sheen_Weight=.6,Sheen_Tint='#9fb2ff'); th=np.linspace(-1.95,1.95,60); vs=[]
         for k in np.linspace(0,1,24):
-            r=lerp(.21,.56,k**.8); vs.append(np.c_[np.sin(th+np.pi)*r*(1+.05*np.sin(th*9)*k),-np.cos(th+np.pi)*r*.82*(1+.05*np.sin(th*9)*k)+.06,np.full(60,-.22-.75*k)])
+            r=lerp(.27,.56,k**.8); vs.append(np.c_[np.sin(th+np.pi)*r*(1+.05*np.sin(th*9)*k),-np.cos(th+np.pi)*r*.82*(1+.05*np.sin(th*9)*k)+.06,np.full(60,-.33-.75*k)])
         ck=mesh('Cloak',np.concatenate(vs),gridfaces(24,60,closed=False),cloak); sd=ck.modifiers.new('s','SOLIDIFY'); sd.thickness=.012
         # arms + paws + book
         s.arm=[]; s.pf=[]
         for sx in(-1,1):
             c=[((sx*.33,.0,-.42),(sx*.36,-.22,-.60),.105,.10),((sx*.36,-.22,-.60),(sx*.20,-.42,-.56),.10,.080),((sx*.20,-.42,-.56),(sx*.15,-.46,-.52),.080,.070)]; o=blob('Bar',c,base,voxel=.012,smooth=5); s.parts.append(o)
-            me=o.data; n=len(me.vertices); co=np.empty(n*3); me.vertices.foreach_get('co',co); no=np.empty(n*3); me.vertices.foreach_get('normal',no); co=co.reshape(-1,3); no=no.reshape(-1,3); ii=rng.integers(0,n,12000); t=np.linspace(0,1,6)[None,:,None]
-            j=rng.normal(size=(12000,1,3))*.006; st=co[ii][:,None]+j+.045*(no[ii][:,None]*t*.6+(V(-sx*.4,-.5,-.6)+rng.normal(size=(12000,1,3))*.25)*t**1.5*.6); s.parts.append(hair('Baf',st,fm,.0017,.0004))
+            me=o.data; n=len(me.vertices); co=np.empty(n*3); me.vertices.foreach_get('co',co); no=np.empty(n*3); me.vertices.foreach_get('normal',no); co=co.reshape(-1,3); no=no.reshape(-1,3); ii=rng.integers(0,n,24000); t=np.linspace(0,1,6)[None,:,None]
+            j=rng.normal(size=(24000,1,3))*.006; st=co[ii][:,None]+j+.045*(no[ii][:,None]*t*.6+(V(-sx*.4,-.5,-.6)+rng.normal(size=(24000,1,3))*.25)*t**1.5*.6); s.parts.append(hair('Baf',st,fm,.0011,.0003))
         s.parts+=[s.bodyfur,ck]+H+s.Hat+[x for e in s.ey for x in e[2:]]
         s.bookm=mat('Bkc','#7a2f3a',.45,Coat_Weight=.3); s.page=mat('Bkp','#fff3d6',.8,emit=.35,emit_color='#ffd98f'); s.book=[]
+        nt=s.page.node_tree; tc=nt.nodes.new('ShaderNodeTexCoord'); mp=nt.nodes.new('ShaderNodeMapping'); mp.inputs['Location'].default_value=(.5,.5,0); mp.inputs['Scale'].default_value=(1/.45,1/.30,1); tx=nt.nodes.new('ShaderNodeTexImage'); tx.image=bpy.data.images.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),'assets/spread.png')); tx.extension='EXTEND'
+        nt.links.new(tc.outputs['Object'],mp.inputs[0]); nt.links.new(mp.outputs[0],tx.inputs[0]); [nt.links.new(tx.outputs[0],pr(s.page).inputs[k]) for k in('Base Color','Emission Color')]
         for sx in(-1,1):
             s.book.append((sx,box('Bkc',(.24,.32,.014),(0,0,0),s.bookm,.005),mesh('Bkp',np.zeros((16*2*2,3)),gridfaces(4,16,closed=False),s.page)))
+        s.paw=[]
+        for sx in(-1,1):
+            cp=[((sx*.075,.0,-.02),(sx*.030,.0,.012),.050,.046)]+[((sx*.030,y,.014),(sx*-.022,y*1.25,.016),.021,.018) for y in(-.040,-.013,.014,.041)]
+            pw=blob('Bpaw',cp,base,voxel=.006,smooth=4); me=pw.data; n=len(me.vertices); co=np.empty(n*3); me.vertices.foreach_get('co',co); no=np.empty(n*3); me.vertices.foreach_get('normal',no); co=co.reshape(-1,3); no=no.reshape(-1,3); ii=rng.integers(0,n,9000); t=np.linspace(0,1,5)[None,:,None]
+            st=co[ii][:,None]+rng.normal(size=(9000,1,3))*.002+.016*(no[ii][:,None]*t*.6+(V(-sx*.8,0,.1)+rng.normal(size=(9000,1,3))*.22)*t**1.4*.6); fh=hair('Bpf',st,fm,.0009,.0003); s.paw.append((sx,pw,fh)); s.parts+=[pw,fh]
         s.leaf=mesh('Leaf',np.zeros((32,3)),gridfaces(2,16,closed=False),s.page); s.parts+=[x for b in s.book for x in b[1:]]+[s.leaf]
         star2=[]
     def visible(s,v):
@@ -189,12 +197,14 @@ class Bear:
         bl=p.get('blink',0); gy,gp=p.get('gaze',(0,0))
         for sx,c,b,h1,h2,l in s.ey:
             E=Hm@m4(rot(sx*.30),c); setm(b,E)
-            for h,a in((h1,V(.30,-1,.38)),(h2,V(-.25,-1,-.25))): setm(h,E@m4(np.eye(3),nz(a+V(gy,0,gp))*.0335,(1,)*3 if bl<.45 else (1e-4,)*3))
-            th=np.linspace(.03,np.pi-.03,22)[:,None]; w=np.sin(th); a0=lerp(.85,-.65,bl)*(.4+.6*w); a=a0+(2.3-a0)*np.linspace(0,1,14)[None]; r=.0365; setv(l,np.stack([-np.cos(th)*np.ones_like(a)*r,-w*np.cos(a)*r,w*np.sin(a)*r],-1).reshape(-1,3)); setm(l,E)
+            for h,a in((h1,V(.30,-1,.38)),(h2,V(-.25,-1,-.25))): setm(h,E@m4(np.eye(3),nz(a+V(gy,0,gp))*.0455,(1,)*3 if bl<.45 else (1e-4,)*3))
+            th=np.linspace(.03,np.pi-.03,22)[:,None]; w=np.sin(th); a0=lerp(1.12,-.65,bl)*(.55+.45*w); a=a0+(2.3-a0)*np.linspace(0,1,14)[None]; r=.0495; setv(l,np.stack([-np.cos(th)*np.ones_like(a)*r,-w*np.cos(a)*r,w*np.sin(a)*r],-1).reshape(-1,3)); setm(l,E)
         op=p.get('open',1); an=lerp(1.45,.14,op); BM=M@m4(rot(0,-.62),V(0,-.50,-.42)); s.bookM=BM
         for sx,c,pg in s.book:
             setm(c,BM@m4(np.array(Matrix.Rotation(-sx*an,3,'Y')),(0,0,0))@m4(np.eye(3),V(sx*.122,0,-.007)))
             x=np.linspace(0,.225,16); z=.020*np.sin(np.clip(x/.225*np.pi*.9+.15,0,np.pi))**.6; rows=[(-.15,0),(-.15,1),(.15,1),(.15,0)]
             setv(pg,np.concatenate([np.c_[sx*x,np.full(16,y),z*q+.001] for y,q in rows])); setm(pg,BM@m4(np.array(Matrix.Rotation(-sx*an,3,'Y')),(0,0,0)))
+        for sx,pw,fh in s.paw:
+            Q=BM@m4(np.array(Matrix.Rotation(-sx*an,3,'Y')),(0,0,0))@m4(np.eye(3),V(sx*.235,-.075,.006)); setm(pw,Q); setm(fh,Q)
         lf=p.get('leaf',0); x=np.linspace(0,1,16); ang=lerp(.14,math.pi-.14,lf)+.5*math.sin(lf*math.pi)*(x-.3)*-1; dx=np.cumsum(np.cos(ang))*.222/16; dz=np.cumsum(np.sin(ang))*.222/16+.016
         setv(s.leaf,np.concatenate([np.c_[dx,np.full(16,y),dz] for y in(-.148,.148)])); setm(s.leaf,BM); s.leaf.hide_render=not(0.02<lf<.98) or not p.get('vis',True)
