@@ -53,7 +53,7 @@ class Dove:
         G=bv.reshape(40,40,3); i=s.di.astype(int); fi=(s.di-i)[:,None]; j=s.dj.astype(int); fj=(s.dj-j)[:,None]; j2=(j+1)%40
         a,b,c,d=G[i,j],G[i,j2],G[i+1,j],G[i+1,j2]; P=(a*(1-fj)+b*fj)*(1-fi)+(c*(1-fj)+d*fj)*fi
         back=nz(a-c); N=nz(np.cross(b-a+1e-7,c-a)); ctr=G[i].mean(1); N*=np.sign((N*(P-ctr)).sum(1))[:,None]
-        L=(np.interp(s.di,[0,14,24,30,39],[.018,.017,.012,.006,.0045])*s.dl)[:,None]
+        L=(np.interp(s.di,[0,14,24,30,39],[.018,.017,.012,.0085,.0080])*s.dl)[:,None]
         t=np.array([0,.33,.66,1.0]); S=P[:,None]+L[:,None]*(N[:,None]*(t*.34*(1-.5*t))[None,:,None]+(back+s.dr)[:,None]*(t**1.3*.85)[None,:,None])
         S=np.where((np.linalg.norm(S-s.ec[0],axis=2).min(1)<.0192)[:,None,None]|(np.linalg.norm(S-s.ec[1],axis=2).min(1)<.0192)[:,None,None],P[:,None]*0+ctr[:,None],S); s.down.data.attributes['position'].data.foreach_set('vector',S.astype(np.float32).ravel()); s.down.data.update_tag(); setm(s.down,M)
     def visible(s,v):
@@ -80,7 +80,7 @@ class Dove:
         # eyes
         bl=p.get('blink',0)
         for i,sx in enumerate((-1,1)):
-            c=Rh0(sx)*.0270+V(0,-.001,.004); eb,h1,h2,lu,rg=s.eyes[i]; E=M@H@m4(rot(-sx*.42,0,0)@np.array(Matrix.Rotation(-sx*.16,3,'Y')),c)
+            c=Rh0(sx)*.0296+V(0,.0002,.0032); eb,h1,h2,lu,rg=s.eyes[i]; E=M@H@m4(rot(-sx*.42,0,0)@np.array(Matrix.Rotation(-sx*.16,3,'Y')),c)
             Q=m4(np.eye(3),(0,0,0),(.62,1,1)); setm(eb,E@Q)
             for h,(a,b) in((h1,(-.36,.36)),(h2,(.30,-.25))): dd=nz(V(sx,a,b)); setm(h,E@Q@m4(np.eye(3),dd*s.er*.96,(1,)*3 if bl<.45 else (1e-4,)*3))
             th=np.linspace(.03,np.pi-.03,22)[:,None]; w=np.sin(th); a0=lerp(1.18,-.75,bl)*(.4+.6*w); a=a0+(2.2-a0)*np.linspace(0,1,14)[None]; r=s.er*1.06

@@ -160,9 +160,9 @@ class Film:
         h=s.boy.H[:3,3]; e=nz((s.BP-s.MP)*V(1,1,0)); a=.10+.42*math.sin((t-83.2)*1.9)*E3(83.2,84.0,t); n=nz(e*math.sin(a)+V(0,0,1)*math.cos(a)); tan=nz(e*math.cos(a)-V(0,0,1)*math.sin(a)); return h+e*.200*math.sin(a)+V(0,0,.218*math.cos(a)),n,tan
     def s17(s,t,u):  # mom smiles, strokes his head
         s.pie(t); s.D(t,yaw=.35,head=(.2,0,.05)); k=E3(82.3,83.3,t); s.B(t,s.BP,yawto((.86,-.28)),head=(.22,.20-.14*k,.07*k*math.sin(t*1.9)),face=dict(smile=.6+.35*k,brow=.4,squint=.10*k,blink=max(blink(t,1),k*(E3(83.9,84.4,t)*(1-E3(85.6,86.1,t)))),gaze=tuple(s.MP+V(-.1,-.1,1.25))),hl=CH['l'],hr=HANG['r'])
-        F_=(-.86,-.30); c,n,tn=s.stroke(t,k); wr=c+n*.026-tn*.052; st0=s.MP+V(-.16,-.20,.86); mid=lerp(st0,wr,.55)+V(.03,-.02,.24); w_=(1-k)**2*st0+2*k*(1-k)*mid+k*k*wr; ct=E3(.82,1,k)
+        F_=(-.86,-.30); c,n,tn=s.stroke(t,k); wr=c+n*.030-tn*.052; st0=s.MP+V(-.16,-.20,.86); mid=lerp(st0,wr,.55)+V(.03,-.02,.24); w_=(1-k)**2*st0+2*k*(1-k)*mid+k*k*wr; ct=E3(.82,1,k)
         s.M(t,s.MP,yawto(F_),lean=.24*k,dz=-.05*k,head=(.08,-.22,.08),fr=dict(p=(-.07,-.05*k,0)),face=dict(smile=.9,brow=.45,gaze=tuple(s.boy.headpos)),hl=dict(p=w_,world=1,pose=('relax','stroke',k),dir=lerp(V(-.5,-.3,-.6),s.mom_local(tn,F_),E3(.25,.95,k)),palm=lerp(V(-1,0,0),s.mom_local(-n,F_),E3(.25,.95,k))),hr=dict(p=(-.165,-.02,-.03)))
-        if ct>.01: s.boy.press(c-n*.004*(1),n,.085,.004*ct)
+        if ct>.01: s.boy.press(c+n*.008,n,.095,.002*ct)
         s.move(u,((.02,-2.00,1.16),(.08,.3,1.05),36),((.06,-1.74,1.12),(.08,.3,1.05),37),fst=4,focus=(.0,.15,1))
     def mom_local(s,v,to): return np.linalg.inv(rot(yawto(to)))@np.asarray(v,float)
     KM=V(.38,.38,0)
