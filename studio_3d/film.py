@@ -28,11 +28,11 @@ def blink(t,seed,rate=3.1):
 def walk(t,t0,t1,p0,p1,stride=.20,lift=.05,ease=True,hipw=.052):
     """returns pos, feet (local), swing, bob"""
     p0,p1=np.array(p0,float),np.array(p1,float); L=np.linalg.norm(p1-p0); u=np.clip((t-t0)/(t1-t0),0,1); 
-    q=u*u*(3-2*u) if ease=='s' else (1-(1-u)**2.2 if ease else u); sp=0 if u<=0 or u>=1 else min(1,(1-u)*4,1 if ease!='s' else u*5); n=max(1,round(L/(2*stride))); ph=q*n*2*np.pi; pos=p0+(p1-p0)*q
+    q=u*u*(3-2*u) if ease=='s' else (1-(1-u)**2.2 if ease else u); sp=0 if u<=0 or u>=1 else min(1,(1-u)*4,1 if ease!='s' else u*5); n=max(1,round(L/(4*stride))); ph=q*n*2*np.pi; pos=p0+(p1-p0)*q
     f=[]
     for s_,sx in((0,-1),(np.pi,1)):
-        c=ph+s_; y=-stride*math.cos(c)*-1*sp; l=max(0,math.sin(c))*lift*sp; f.append(dict(p=V(sx*hipw,-stride*-math.cos(c)*sp*-1,l),pitch=-.7*max(0,math.sin(c+.9))*sp*.8))
-    return pos,f,math.cos(ph)*sp,abs(math.sin(ph))*sp
+        c=ph+s_; y=-stride*math.cos(c)*-1*sp; l=max(0,math.sin(c))*lift*sp; f.append(dict(p=V(sx*hipw,stride*math.cos(c)*sp,l),pitch=-.7*max(0,math.sin(c+.9))*sp*.8))
+    return pos,f,-math.cos(ph)*sp,abs(math.sin(ph))*sp
 SILL=V(-.85,1.98,.60); TB=V(1.25,-.02,.60)
 class Film:
     def __init__(s,W=1280,H=720,spp=12):
@@ -74,7 +74,7 @@ class Film:
         else: s.move(u,((0,-2.35,.12),(0,0,.05),40),((0.05,-2.9,.16),(0,0,.10),40),fst=5.6,focus=(0,-.33,0))
     # ---- shots
     def s1(s,t,u):   # wide; boy runs in
-        w=s.w; s.pie(t,False); P0,P1=(-3.7,-.35,0),(-.95,-.05,0); pos,f,sw,bob=walk(t,12.7,15.6,P0,P1,.23,.10); run=0 if t<12.7 or t>15.6 else 1; k=E3(15.2,16.0,t)
+        w=s.w; s.pie(t,False); P0,P1=(-3.7,-.35,0),(-.95,-.05,0); pos,f,sw,bob=walk(t,12.7,15.6,P0,P1,.17,.09); run=0 if t<12.7 or t>15.6 else 1; k=E3(15.2,16.0,t)
         s.M(t,(1.36,1.12,0),lerp(2.9,3.6,.5+.5*math.sin(t*.6)),lean=.10+.03*math.sin(t*1.3),hl=dict(p=(.12,-.30,.30+.02*math.sin(t*5))),hr=dict(p=(-.12,-.30,.30+.02*math.cos(t*5))),head=(0,-.25,0))
         if t>12.6: s.B(t,pos+V(0,0,.030*bob),yawto((1,.12))*(1-.25*k),dz=-.012-.02*run*(1-k),lean=.26*run*(1-k)+.02,fr=f[0],fl=f[1],hl=dict(p=(.15,-.13*sw-.05,.12)),hr=dict(p=(-.15,.13*sw-.05,.12)),head=(-.1*k,.12+.05*k,0),face=dict(smile=.9,brow=.6,open=.25*run,gaze=(1.3,1.2,1.0)))
         s.move(E3(9.6,13.4,t)*.65+.35*E3(12.5,16.5,t),((.35,-3.9,1.75),(.1,1.2,1.05),24),((-.35,-2.65,.98),(-.35,.6,.86),28),fst=8,focus=(-.8,0,.8))
@@ -85,7 +85,7 @@ class Film:
     def s3(s,t,u):   # the pie in the oven
         p=s.pie(t,False); s.w.ovl.data.energy=6+1.2*math.sin(t*3); s.w.aroma(t,p+V(0,-.25,.12),p+V(-.7,-.8,.5),.6*E3(21,22,t)); s.M(t,(2.6,.9,0),2.6); s.move(u,(p+V(-.16,-1.10,.40),p+V(0,0,.06),42),(p+V(.04,-.60,.27),p+V(0,0,.045),46),fst=3.5,focus=p+V(0,-.06,.05)); s.w.ovl.hide_render=False
     def s4(s,t,u):   # mom turns and comes
-        s.pie(t,False); pos,f,sw,bob=walk(t,26.0,29.3,(1.30,1.05,0),(-.10,.22,0),.26,.05,'s',.068); k=E3(25.3,26.3,t); y=lerp(math.pi,yawto((-1,-.35)),k); op=E3(26.2,27.4,t); hd=dict
+        s.pie(t,False); pos,f,sw,bob=walk(t,26.0,29.3,(1.30,1.05,0),(-.10,.22,0),.19,.05,'s',.068); k=E3(25.3,26.3,t); y=lerp(math.pi,yawto((-1,-.35)),k); op=E3(26.2,27.4,t); hd=dict
         s.M(t,pos+V(0,0,.012*bob),y,dz=-.012,fr=f[0],fl=f[1],sway=.25*sw,lean=.04,head=(-.25*(1-k)*0,-.12*k,.06*math.sin(t*1.8)),face=dict(smile=.95,brow=.45,gaze=(-.95,-.05,.8)),hl=dict(p=lerp(V(.17,-.12+.08*sw,.05),V(.42,-.26,.30),op),open=op,palm=(-.2,-.5,.8)),hr=dict(p=lerp(V(-.17,-.12-.08*sw,.05),V(-.42,-.26,.30),op),open=op,palm=(.2,-.5,.8)))
         s.B(t,(-.95,-.05,0),yawto((1,.3)),face=dict(smile=.9,gaze=tuple(s.mom.headpos))); s.move(u,((-.75,-1.50,1.10),(1.05,.95,1.12),34),((-1.05,-1.35,1.12),(.02,.30,1.22),36),fst=3.5,focus=s.mom.headpos)
     def s5(s,t,u):   # mom bends to the boy
@@ -93,7 +93,7 @@ class Film:
         j=abs(math.sin((t-31.2)*7))*E3(31.2,31.4,t)*(1-E3(32.3,32.6,t)); s.B(t,(-.95,-.05,.035*j),yawto((1,.33)),head=(0,.16,.05*math.sin(t*2)),face=dict(smile=1.0,brow=.6,open=.35*E3(31.2,31.5,t)*(1-E3(32.4,32.9,t)),gaze=tuple(s.mom.headpos)),hl=dict(p=(.13,-.12,.15+.08*j)),hr=dict(p=(-.13,-.12,.15+.08*j)))
         s.move(u,((-.55,-1.85,.95),(-.62,.1,.86),40),((-.60,-1.60,.93),(-.64,.1,.86),40),fst=4,focus=(-.65,.0,.9))
     def s6(s,t,u):   # to the window
-        s.pie(t,False); pos,f,sw,bob=walk(t,33.2,35.9,(-.95,-.05,0),(-.88,.92,0),.17,.05,'s'); s.M(t,(1.3,1.0,0),2.9,lean=.08)
+        s.pie(t,False); pos,f,sw,bob=walk(t,33.2,35.9,(-.95,-.05,0),(-.88,.92,0),.11,.045,'s'); s.M(t,(1.3,1.0,0),2.9,lean=.08)
         s.B(t,pos+V(0,0,.012*bob),lerp(1.9,math.pi-.05,E3(33.2,34.0,t)),dz=-.008,fr=f[0],fl=f[1],hl=dict(p=(.14,-.07*sw-.03,.05)),hr=dict(p=(-.14,.07*sw-.03,.05)),head=(0,.10,0),face=dict(smile=.6,brow=.4+.7*E3(35,35.5,t),open=.18*E3(35,35.5,t),gaze=(-.85,2.2,1.05+.5*E3(34.7,35.2,t)))); s.move(u,((-.30,1.75,1.02),(-.92,.2,.74),36),((-.42,1.90,1.00),(-.88,.9,.80),36),fst=4,focus=pos+V(0,0,.8))
     def s7(s,t,u):   # dove arrives
         s.pie(t,False); q=np.clip((t-36.0)/2.0,0,1); e=1-(1-q)**2; land=E3(37.7,38.5,t); path=smoothpath([(-2.2,6.5,2.6),(-1.5,4.0,1.9),(-.95,2.7,1.15),SILL+V(0,.03,.10),SILL],60); pos=path[min(59,int(e*59))]*(1-(e*59)%1)+path[min(59,int(e*59)+1)]*((e*59)%1); fr=lerp(2.6,4.2,E3(36.8,37.7,t)); ph=2*np.pi*(t-36)*3.6; sp=1-E3(37.9,38.8,t)
@@ -128,7 +128,7 @@ class Film:
         s.pie(t); k=E3(73.1,73.6,t); q=E3(75.1,75.6,t); s.M(t,(.62,.42,0),1.2); s.boybig(t,head=(.35*q-.2*(1-q)*k,.14*k*(1-q),.14*k*(1-q)),face=dict(smile=.35+.4*q,brow=.3+.9*q,browang=-.5*k*(1-q),gaze=None if q<.5 else tuple(s.mom.headpos),gx=-.35*k,gz=.35*k),hr=dict(p=lerp(V(-.12,-.10,.06),V(-.015,-.155,.265),k),dir=(.3,-.1,1)),hl=dict(p=lerp(V(.12,-.10,.06),V(-.03,-.14,.10),k))); s.facecam(u,(-.36,.78),(-.32,.70),0,46)
     MP=V(.42,.38,0); BP=V(-.12,.18,0)
     def s16(s,t,u):  # runs to mom
-        s.pie(t); pos,f,sw,bob=walk(t,75.8,77.3,(-.85,.95,0),s.BP,.20,.08); r=1-E3(76.9,77.5,t); s.D(t,yaw=.35,head=(.2,0,.1)); pt=E3(77.9,78.4,t)*(1-E3(79.9,80.4,t)); y1=yawto(s.BP-V(-.85,.95,0)); y2=yawto(s.MP-s.BP)
+        s.pie(t); pos,f,sw,bob=walk(t,75.8,77.3,(-.85,.95,0),s.BP,.14,.08); r=1-E3(76.9,77.5,t); s.D(t,yaw=.35,head=(.2,0,.1)); pt=E3(77.9,78.4,t)*(1-E3(79.9,80.4,t)); y1=yawto(s.BP-V(-.85,.95,0)); y2=yawto(s.MP-s.BP)
         s.M(t,s.MP,lerp(yawto((.5,-1)),yawto(s.BP-s.MP),E3(75.9,76.7,t)),lean=.08*E3(76.5,77.5,t),head=(0,-.28*E3(76.3,77,t),.05),face=dict(smile=.75,brow=.4,gaze=tuple(pos+V(0,0,.82))),hl=dict(p=(.17,-.14,.03)),hr=dict(p=(-.15,-.18,.08)))
         s.B(t,pos+V(0,0,.02*bob),lerp(y1,y2,1-r),dz=-.01,lean=.18*r,fr=f[0],fl=f[1],head=(-.25*pt*0,.34*(1-r),.12*E3(79.4,79.9,t)),face=dict(smile=.45,brow=.9,gaze=tuple(s.mom.headpos)),hr=dict(p=V(-.13,.10*sw-.04,.08)),hl=dict(p=lerp(V(.13,-.10*sw-.04,.08),V(-.90,1.7,.88),0) if pt<.01 else lerp(V(.13,-.04,.08),V(.27,.06,.31),pt),open=pt,dir=V(.6,.75,.1)))
         s.move(u,((-.15,-2.15,1.18),(-.15,.5,.92),34),((-.05,-1.75,1.12),(.02,.4,.96),36),fst=5.6,focus=(.1,.3,.9))
