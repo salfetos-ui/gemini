@@ -111,7 +111,7 @@ class Actor:
         no=V(0,fy,e[2]-hh*.50); bl=bl+.45*blob(no,(.014,.018,.011)); fr=fr+.7*blob(no,(.02,.03,.012))
         for t in [f'finger{i}-3.{c}' for i in range(1,6) for c in 'LR']+[f'toe{i}-{2 if i==1 else 3}.{c}' for i in range(1,6) for c in 'LR']+[f'lowerarm01.{c}' for c in 'LR']: r_=.010*s.S if 'low' not in t else .02*s.S; bl=bl+.45*np.exp(-(((p-s.T[t] if 'low' not in t else p-s.J[t])/r_)**2).sum(1))
         rt=s.cP0; from scipy.spatial import cKDTree; d,_=cKDTree(rt).query(p); sc_=ss(.012*k,.004*k,d)*hd_
-        me=s.body.data; lk.attr(me,'scalp',sc_*.8); lk.attr(me,'blush',np.clip(bl,0,.85)); lk.attr(me,'freck',np.clip(fr,0,1)); lk.attr(me,'lip',ss(.45,1,hd.lipw()[s.bu])*(.58 if s.who=='boy' else .78))
+        me=s.body.data; lk.attr(me,'scalp',np.clip(sc_*(.8 if s.who=='boy' else 1.25),0,.96)); lk.attr(me,'blush',np.clip(bl,0,.85)); lk.attr(me,'freck',np.clip(fr,0,1)); lk.attr(me,'lip',ss(.45,1,hd.lipw()[s.bu])*(.58 if s.who=='boy' else .78))
     def hand0(s):
         s.hr={}
         for c,o in(('L',1),('R',-1)):

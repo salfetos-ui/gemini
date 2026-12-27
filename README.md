@@ -2,19 +2,22 @@
 
 **Новий 3D-мультфільм:** [`output/kazka_pyrozhok_3d_1080p.mp4`](output/kazka_pyrozhok_3d_1080p.mp4) – 1920×1080, 24 к/с, 2 хв 18 с, зі звуком.
 
-Усе створено кодом у `studio_3d/` (Blender/Cycles через `bpy`): персонажі, кухня, космос, рух, губи під голос, музика.
+Усе створено кодом (Blender/Cycles через `bpy`): герої, кухня, космос, рух, губи під голос, музика. Герої нового покоління живуть у `studio_v4/`: справжня анатомія, кучері з пасом волосся, тканина з фізикою, жива міміка. Світ, режисура, звук і титри взяті зі `studio_3d/`.
 
 | Файл | Що робить |
 |---|---|
-| `lib.py`, `people.py`, `creatures.py`, `world.py` | інструменти; хлопчик і мама; голуб і ведмідь; кухня, сад, небо, світло |
-| `film.py` | режисура: таймлайн, репліки, 27 планів, камера |
-| `sound.py` | музика, голоси, звуки → `mix.wav` |
-| `subs.py`, `bookart.py` | субтитри `.srt`; малюнки в книзі ведмедя |
-| `titles.mjs`, `post.py` | титри; вирівнювання зерна між кадрами, сяйво, колір, збирання MP4 |
+| `studio_v4/human.py`, `cast.py`, `head.py`, `look.py` | обличчя й тіла хлопчика та мами, волосся, шкіра, очі |
+| `studio_v4/actor.py`, `cloth.py` | скелет, міміка, руки; светр, джинси, спідниця, фартух |
+| `studio_v4/film4.py` | гра акторів, губи за словами, голуб, запікання руху й рендер |
+| `studio_3d/world.py`, `creatures.py`, `film.py` | кухня, сад, небо; ведмідь; таймлайн, 27 планів, камера |
+| `studio_3d/sound.py`, `subs.py`, `titles.mjs`, `post.py` | звук → `mix.wav`; субтитри; титри; колір і збирання MP4 |
 
 ```bash
-cd studio_3d
-python3 film.py /tmp/f 1280x720 3 1/2 & python3 film.py /tmp/f 1280x720 3 2/2 & wait
+# потрібна база облич MakeHuman (CC0): github.com/makehumancommunity/mpfb2, шлях задає змінна MPFB_DATA
+cd studio_v4
+for i in $(seq 0 26); do python3 film4.py bake /tmp/bk $i; done      # рух і тканина
+python3 film4.py render /tmp/f 1280x720 5 /tmp/bk 0/1                 # кадри; для кількох процесів 0/3, 1/3, 2/3
+cd ../studio_3d
 python3 sound.py /tmp/mix.wav && node titles.mjs /tmp
 python3 post.py /tmp/f /tmp/mix.wav /tmp ../output/kazka_pyrozhok_3d_1080p.mp4
 ```
