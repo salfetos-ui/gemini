@@ -292,7 +292,7 @@ class Apron(Bound):
     def show(s,x=None):
         A=s.A; sk=A.sk; y=sk.local(getattr(sk,'shown',None)); n=normals(y,sk.F4); n=n*np.sign((n[:sk.nu]*nz((y[:sk.nu]-y[:sk.nu].mean(0)))).sum()); g=y[s.idx]; nn=n[s.idx]; P=g+nn*s.off[...,None]
         for _ in range(3): P[2:-1,1:-1]=np.maximum(0,1)*(P[2:-1,1:-1]*2+P[2:-1,:-2]+P[2:-1,2:])/4
-        d=((P-g)*nn).sum(-1); P+=nn*np.maximum(.0045-d,0)[...,None]; setv(s.low,P.reshape(-1,3)); q=s.carry(s.Bb); te=A.te; ty=sk.local(te.shown); tn=normals(ty,te.F4)
+        d=((P-g)*nn).sum(-1); P+=nn*np.maximum(.0045-d,0)[...,None]; setv(s.low,P.reshape(-1,3)); q=s.carry(s.Bb); te=A.te; ty=sk.local(te.shown); tn=normals(ty,te.F4); kp=np.where((te.W@A.armw[te.u] if te.W.shape[0]==len(ty) else np.zeros(len(ty)))<.22)[0]; ty,tn=ty[kp],tn[kp]
         from scipy.spatial import cKDTree
         d_,i_=cKDTree(ty).query(q,5); push=np.max(((ty[i_]-q[:,None])*tn[i_]).sum(-1)+.0085*(d_<.05),1); push=np.maximum(push,0).reshape(s.bibn)
         for _ in range(4): b_=push.copy(); b_[1:-1]=(push[:-2]+push[2:]+2*push[1:-1])/4; b_[:,1:-1]=(b_[:,:-2]+b_[:,2:]+2*b_[:,1:-1])/4; push=np.maximum(push,b_)
@@ -300,7 +300,20 @@ class Apron(Bound):
         sd=((q[:,None]-ty[i_])*tn[i_]).sum(-1).mean(1); ue=np.abs(np.tile(np.linspace(-1,1,s.bibn[1]),22))**1.6; pl=(np.maximum(sd-.007,0)*ue).reshape(s.bibn); pl[1:-1]=(pl[:-2]+2*pl[1:-1]+pl[2:])/4
         q=q+nz(tn[i_].mean(1))*(push-pl).reshape(-1)[:,None]
         # its lower edge is tucked under the waist band
-        nu_=sk.nu; r_=y[:nu_]; ro_=nz(r_-r_.mean(0)); J_=(np.linspace(-1,1,s.bibn[1])*.92/(2*np.pi)*nu_)%nu_; j0=J_.astype(int); fj=(J_-j0)[:,None]; rg_=(r_+ro_*.0062)[j0]*(1-fj)+(r_+ro_*.0062)[(j0+1)%nu_]*fj; q=q.reshape(22,-1,3); wq=ss(14.5,20,np.arange(22))[:,None,None]; upv=A.G_['spine05'][:,2]; q=q*(1-wq)+wq*(rg_[None]+upv*((20.-np.arange(22))*.0095)[:,None,None]); q=q.reshape(-1,3); setv(s.bib,q)
+        nu_=sk.nu; r_=y[:nu_]; ro_=nz(r_-r_.mean(0)); J_=(np.linspace(-1,1,s.bibn[1])*.92/(2*np.pi)*nu_)%nu_; j0=J_.astype(int); fj=(J_-j0)[:,None]; rg_=(r_+ro_*.0062)[j0]*(1-fj)+(r_+ro_*.0062)[(j0+1)%nu_]*fj; q=q.reshape(22,-1,3); wq=ss(14.5,20,np.arange(22))[:,None,None]; upv=A.G_['spine05'][:,2]; q=q*(1-wq)+wq*(rg_[None]+upv*((20.-np.arange(22))*.0095)[:,None,None]); q=q.reshape(-1,3); 
+        # the side edges lie down on the shirt, and the shirt gives way under the linen
+        U_=np.abs(np.tile(np.linspace(-1,1,s.bibn[1]),22)); rowf=np.repeat(1-ss(14.5,19,np.arange(22)),s.bibn[1]); d_,i_=cKDTree(ty).query(q,3); near_=(ty[i_]+tn[i_]*.0050).mean(1); we=(ss(.62,1.,U_)*rowf*.92*(d_[:,0]<.07))[:,None]; q=q*(1-we)+near_*we
+        Q2=q.reshape(22,-1,3); 
+        for _ in range(3): Q2[1:-1,1:-1]=(2*Q2[1:-1,1:-1]+Q2[1:-1,:-2]+Q2[1:-1,2:])/4
+        for _ in range(14): Q2[1:17,[0,1,2,-3,-2,-1]]=(2*Q2[1:17,[0,1,2,-3,-2,-1]]+Q2[0:16,[0,1,2,-3,-2,-1]]+Q2[2:18,[0,1,2,-3,-2,-1]])/4
+        for _ in range(3): Q2[1:-1,1:-1]=(2*Q2[1:-1,1:-1]+Q2[1:-1,:-2]+Q2[1:-1,2:])/4
+        q=Q2.reshape(-1,3); setv(s.bib,q); yy=sk.local(te.shown).copy(); aw=te.W@A.armw[te.u] if te.W.shape[0]==len(yy) else np.r_[te.W@A.armw[te.u],np.zeros(len(yy)-te.W.shape[0])]
+        if not hasattr(s,'lap'):
+            from scipy.sparse import csr_matrix,diags
+            e_=np.array([(a_,b_) for f in te.F for a_,b_ in zip(f,f[1:]+f[:1])]); e_=np.r_[e_,e_[:,::-1]]; G_=csr_matrix((np.ones(len(e_)),(e_[:,0],e_[:,1])),shape=(len(yy),)*2); s.lap=diags(1/np.maximum(np.asarray(G_.sum(1)).ravel(),1))@G_
+        bd=np.concatenate([l for l,_ in [(np.array(r_[1]),0) for r_ in te.ribs]]+[np.array(l) for l in loops(te.F)]) if not hasattr(s,'bd') else s.bd; s.bd=bd; k_=(ss(.05,.2,aw)*ss(.97,.8,aw)*ss(.015,.050,cKDTree(yy[bd]).query(yy)[0]))[:,None]*.5
+        for _ in range(5): yy=yy+k_*(s.lap@yy-yy)
+        gf_=[[i*s.bibn[1]+j,(i+1)*s.bibn[1]+j,(i+1)*s.bibn[1]+j+1,i*s.bibn[1]+j+1] for i in range(21) for j in range(s.bibn[1]-1)]; bn=normals(q,np.array(gf_)); d_,i_=cKDTree(q).query(yy); out_=nz((yy-yy.mean(0))*V(1,1,0)); bn=bn*np.sign((bn*nz((q-yy.mean(0))*V(1,1,0))).sum()); v_=yy-q[i_]; s_=(v_*bn[i_]).sum(1); lat=np.linalg.norm(v_-s_[:,None]*bn[i_],axis=1); mv=(aw<.45)&(s_>-.0035)&(s_<.035)&(lat<np.where((i_%s.bibn[1]==0)|(i_%s.bibn[1]==s.bibn[1]-1)|(i_<s.bibn[1]),.0085,.03)); yy=yy-np.where(mv,s_+.0035,0)[:,None]*bn[i_]; setv(te.o,yy)
         T_=cKDTree(ty)
         for o,B in s.str_:
             g_=s.carry(B); d_,i_=T_.query(g_,4); m_=nz(tn[i_].mean(1)); u_=np.maximum(((ty[i_]-g_[:,None])*tn[i_]).sum(-1).max(1)+.0045,0)*(d_.min(1)<.022)

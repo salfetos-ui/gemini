@@ -84,7 +84,7 @@ class Actor:
         er=H.eyeball('l')[1]; s.eyem=[lk.eyemat(K['iris'],K['rim'],K['glow'],asp=(1,er[1]/er[0],er[2]/er[0])) for _ in 'lr']; s.balls=[lk.ball(H,c,m,48) for c,m in zip('lr',s.eyem)]; s.parts+=s.balls
         for q in s.balls: v=s.get(q)-s.hc; setv(q,v)
         a=H.eyec('l')[2]*0+1; sc=r['ks']  # sizes below were tuned on the unscaled head
-        s.lash=hd.lashes(H,lk.hairmat((.012,.006,.004)),L=(.0062 if who=='boy' else .0100)*sc); s.brow=hd.brows(H,B,lk.hairmat(K['brow']),h=er[2]*1.18,th=(.0060 if who=='boy' else .0040)*sc); s.hair=(hd.curls if who=='boy' else hd.updo)(H,B,lk.hairmat(K['hair']),sc=sc)
+        s.lash=hd.lashes(H,lk.hairmat((.012,.006,.004)),L=(.0044 if who=='boy' else .0100)*sc); s.brow=hd.brows(H,B,lk.hairmat(K['brow']),h=er[2]*1.18,th=(.0060 if who=='boy' else .0040)*sc); s.hair=(hd.curls if who=='boy' else hd.updo)(H,B,lk.hairmat(K['hair']),sc=sc)
         s.hairs=[s.hair,s.lash,s.brow]; s.parts+=s.hairs; s.cP=[]
         for o in s.hairs:
             p=np.zeros(len(o.data.points)*3,np.float32); o.data.attributes['position'].data.foreach_get('vector',p); s.cP.append(p.reshape(-1,3)-s.hc.astype(np.float32)); s.setc(o,s.cP[-1])
@@ -107,11 +107,11 @@ class Actor:
         H=s.HH; p=s.v0[s.bu]; k=s.r['ks']; e=(H.eyec('l')+H.eyec('r'))/2; q=s.v0[LIPS()]; ml=q.mean(0); hh=e[2]-ml[2]; hd_=s.r['hw'][s.bu]>.5; fy=p[hd_][:,1].min(); blob=lambda c,r: np.exp(-(((p-c)/np.array(r)/k)**2).sum(1)); bl=0; fr=0; ex=H.eyec('l')[0]
         for o in(1,-1):
             ck=V(o*ex*1.22,fy+.03*k,e[2]-hh*.60); bl=bl+.50*blob(ck,(.031,.05,.023)); fr=fr+.8*blob(ck+V(-o*.012*k,0,.006*k),(.026,.05,.012)); ec=V(o*np.abs(p[hd_][:,0]).max()*.98,.0,e[2]-.01*k); bl=bl+.45*blob(ec,(.012,.03,.03))
-        for c_ in 'lr': e_,r_=H.eyeball(c_); l_=np.sqrt((((p-e_)/r_)**2).sum(1)); bl=bl+.30*ss(1.35,1.02,l_)*hd_
+        for c_ in 'lr': e_,r_=H.eyeball(c_); l_=np.sqrt((((p-e_)/r_)**2).sum(1)); bl=bl+.16*ss(1.35,1.02,l_)*hd_
         no=V(0,fy,e[2]-hh*.50); bl=bl+.45*blob(no,(.014,.018,.011)); fr=fr+.7*blob(no,(.02,.03,.012))
         for t in [f'finger{i}-3.{c}' for i in range(1,6) for c in 'LR']+[f'toe{i}-{2 if i==1 else 3}.{c}' for i in range(1,6) for c in 'LR']+[f'lowerarm01.{c}' for c in 'LR']: r_=.010*s.S if 'low' not in t else .02*s.S; bl=bl+.45*np.exp(-(((p-s.T[t] if 'low' not in t else p-s.J[t])/r_)**2).sum(1))
         rt=s.cP0; from scipy.spatial import cKDTree; d,_=cKDTree(rt).query(p); sc_=ss(.012*k,.004*k,d)*hd_
-        me=s.body.data; lk.attr(me,'scalp',sc_*.8); lk.attr(me,'blush',np.clip(bl,0,.85)); lk.attr(me,'freck',np.clip(fr,0,1)); lk.attr(me,'lip',ss(.45,1,hd.lipw()[s.bu])*(.45 if s.who=='boy' else .78))
+        me=s.body.data; lk.attr(me,'scalp',sc_*.8); lk.attr(me,'blush',np.clip(bl,0,.85)); lk.attr(me,'freck',np.clip(fr,0,1)); lk.attr(me,'lip',ss(.45,1,hd.lipw()[s.bu])*(.58 if s.who=='boy' else .78))
     def hand0(s):
         s.hr={}
         for c,o in(('L',1),('R',-1)):
@@ -139,7 +139,9 @@ class Actor:
             if tg.get('world'): t=(Mi@np.r_[t,1])[:3]
             sh0=X['spine01']+Rch@(J['upperarm01.'+c]-J['spine01']); rch=np.linalg.norm(t-sh0)/(2*s.arm); up=ss(-.2,.9,(Rch.T@nz(t-sh0))[2]); fw=(Rch.T@nz(t-sh0))[1]; lift=.38*up+.05+.12*ss(.9,1.15,rch)
             cl=J['clavicle.'+c]; Rc=Rch@R3((0,-1,0),sx*lift*.55)@R3((0,0,1),sx*fw*.22*ss(.55,1.,rch)); O['clavicle.'+c]=Rc; O['shoulder01.'+c]=Rc; clx=X['spine01']+Rch@(cl-J['spine01']); sh=clx+Rc@(J['upperarm01.'+c]-cl)
-            j,e=ik(sh,t,s.arm,s.arm,tg.get('hint',V(sx*.6,.8,-.3))); du=J['lowerarm01.'+c]-J['upperarm01.'+c]; dl=J['wrist.'+c]-J['lowerarm01.'+c]; Gu=align(Rc@du,j-sh)@Rc; Gl=align(Gu@dl,e-j)@Gu; fd=nz(e-j)
+            h_=tg.get('pole',tg.get('hint',V(sx*.6,.8,-.3))); j,e=ik(sh,t,s.arm,s.arm,h_); pol=lambda: (lambda x,v: nz(v-x*(v@x)))(nz(e-sh),j-sh)
+            if 'pole' not in tg and c in s.pole_prev: j,e=ik(sh,t,s.arm,s.arm,s.pole_prev[c]*.70+pol()*.30)
+            s.pole_new[c]=pol(); du=J['lowerarm01.'+c]-J['upperarm01.'+c]; dl=J['wrist.'+c]-J['lowerarm01.'+c]; Gu=align(Rc@du,j-sh)@Rc; Gl=align(Gu@dl,e-j)@Gu; fd=nz(e-j)
             d=nz(lerp(fd,nz(np.array(tg.get('dir',fd),float)),tg.get('dw',1.0 if 'dir' in tg else 0))); pn=np.array(tg.get('palm',V(-sx,0,0)),float); pn=pn-d*(pn@d); pn=nz(pn); Gh=s.frame(d,pn,sx)@s.hr[c][2].T
             q=np.array((Gl.T@Gh)); ax=nz(Gl.T@fd); rq=Matrix(q.tolist()).to_quaternion(); v=np.array(rq.to_matrix())@ax; tws=np.array(rq.to_matrix()); tq=2*math.atan2(np.dot(np.array(rq[1:]),ax),rq.w); tq=(tq+math.pi)%(2*math.pi)-math.pi
             O['upperarm01.'+c]=Gu; O['upperarm02.'+c]=Gu; O['lowerarm01.'+c]=Gl@R3(ax,tq*.30); O['lowerarm02.'+c]=Gl@R3(ax,tq*.72); O['wrist.'+c]=Gh; PO['upperarm01.'+c]=sh; PO['lowerarm01.'+c]=j; PO['lowerarm02.'+c]=j+Gl@(J['lowerarm02.'+c]-J['lowerarm01.'+c]); PO['wrist.'+c]=e
@@ -173,7 +175,7 @@ class Actor:
     def facev(s,f):
         o=float(np.clip(f.get('open',0),0,1.1)); sm=f.get('smile',.5); wd=f.get('wide',0); bl=float(np.clip(f.get('blink',0),0,1)); br=f.get('brow',.2); ba=f.get('browang',0); sq=f.get('squint',0); lid=f.get('lid',0)
         low=0 
-        W=dict(open=.50*o*(1-.25*max(sm,0)),smile=.92*max(sm,0)*(1-.25*o),wide=.42*wd*o,round=.75*o*(1-wd)*ss(.95,.25,sm)*(f.get('rnd') is None)+.85*f.get('rnd',0)*1.,part=.55*o*max(sm,0)+.35*ss(.75,1.,sm)*(1-o),ck=.35*ss(.45,1,sm),bu=.95*max(br,0),bi=.9*max(ba,0),bd=.9*max(-ba,0)+.7*max(-br,0),nz=.2*max(sm,0),op=(.25 if s.who=='mom' else .1)*(1-bl)+.35*max(lid,0)+.30*ss(.7,1.2,br)*(1-bl),sl=0)
+        W=dict(open=.50*o*(1-.25*max(sm,0)),smile=1.08*max(sm,0)*(1-.25*o),wide=.42*wd*o,round=.75*o*(1-wd)*ss(.95,.25,sm)*(f.get('rnd') is None)+.5*f.get('rnd',0),part=.55*o*max(sm,0)+.10*ss(.85,1.,sm)*(1-o),ck=.35*ss(.45,1,sm),bu=.95*max(br,0),bi=.9*max(ba,0),bd=.9*max(-ba,0)+.7*max(-br,0),nz=.2*max(sm,0),op=(.25 if s.who=='mom' else .1)*(1-bl)+.35*max(lid,0)+.30*ss(.7,1.2,br)*(1-bl),sl=0)
         # eyes: smile lifts the lower lid a little; blink closes with the lid sliding over the ball
         q=float(np.clip(.10*ss(.5,1,sm)+.8*sq+f.get('sleepy',0)*.6,0,.6)); gp=f.get('_gp',0); W['op']+=1.6*max(gp,0)*(1-bl); W['cl']=W['cr']=max(bl*1.02,q*.55,.75*max(-gp-.05,0))
         d=np.zeros((len(s.v0),3),np.float32)
@@ -187,7 +189,7 @@ class Actor:
     def update(s,p):
         if s.live: s.p=s.live(s,p); s.solve(s.p); return
         s.p=p; s.solve(p); s.commit(); s.dress_up()
-    live=None
+    live=None; pole_prev={}; pole_new={}
     def dress_up(s): pass
     def gazelid(s,f):
         gz=f.get('gaze'); e=(s.HH.eyec('l')+s.HH.eyec('r'))/2-s.hc; q=(np.linalg.inv(s.H)@np.r_[gz,1])[:3]-e if gz is not None else V(0,-1,f.get('gz',0)); f['_gp']=float(np.clip(math.atan2(q[2],math.hypot(q[0],q[1])),-.30,.15))

@@ -68,6 +68,8 @@ class Live:
     def commit(s,A):
         """hair wind from the acceleration of the head"""
         if s.baked is not None: A.wind=s.wind; return
+        for k_,c_ in(('hr','R'),('hl','L')): A.p[k_]['pole']=A.pole_new[c_]
+        A.pole_prev=dict(A.pole_new)
         S=A.S; tip=(A.H@V(0,.0,.10*S,1))[:3]; Ri=np.linalg.inv(A.H[:3,:3])
         if s.prev is None or 'tip' not in s.prev: w=np.zeros(3); v=np.zeros(3)
         else:
@@ -81,10 +83,10 @@ def build_cast(f):
 def graceful_dove():
     """the same bird, slimmer, with smooth white down and deep sky-blue eyes"""
     import inspect,creatures; src=inspect.getsource(creatures.Dove)
-    for a,b in (("rr=np.array([.012,.040,.066,.077,.064,.045,.0425,.041,.004])","rr=np.array([.012,.034,.055,.063,.052,.0365,  .0375,.0375,.032,.019,.003])"),("hcw+Rh@V(0,-.018,.031)]]","hcw+Rh@V(0,-.010,.0225),hcw+Rh@V(0,-.0145,.0335),hcw+Rh@V(0,-.0165,.0395)]]"),("np.linspace(0,1,9),rr","np.linspace(0,1,11),rr"),("s.er=.0142","s.er=.0116"),(".0192",".0158"),
+    for a,b in (("rr=np.array([.012,.040,.066,.077,.064,.045,.0425,.041,.004])","rr=np.array([.012,.034,.055,.063,.052,.0365,  .0375,.0375,.032,.019,.003])"),("hcw+Rh@V(0,-.018,.031)]]","hcw+Rh@V(0,-.010,.0225),hcw+Rh@V(0,-.0145,.0335),hcw+Rh@V(0,-.0165,.0395)]]"),("np.linspace(0,1,9),rr","np.linspace(0,1,11),rr"),("s.eyes.append((","s.eyes.append(("),("s.er=.0142","s.er=.0116"),(".0192",".0158"),
         ("st=[(0,'#02060f'),(.34,'#030a18'),(.40,'#1f6fc4'),(.60,'#6fc6ff'),(.80,'#c9f1ff'),(.90,'#3a86cf'),(1,'#1a3a66')]","st=[(0,'#01030a'),(.47,'#020817'),(.53,'#0e4a9c'),(.66,'#2f8fe0'),(.80,'#7ccbff'),(.90,'#2a6db8'),(1,'#0c2144')]"),
         ("P.inputs['Emission Strength'].default_value=.55","P.inputs['Emission Strength'].default_value=.34"),("s.dr=rng.normal(size=(s.dn,3))*.22","s.dr=rng.normal(size=(s.dn,3))*.10"),("s.dm=mat('Ddown','#ffffff',.6,emit=.09","s.dm=mat('Ddown','#ffffff',.6,emit=.20"),("[.018,.017,.012,.0085,.0080]","[.017,.015,.011,.0070,.0062]"),
-        ("(t*.34*(1-.5*t))","(t*.22*(1-.55*t))"),(".00065,.0002",".0008,.00025"),("*.0290+V","*.0252+V"),("*.0296+V","*.0262+V"),("-.032-.029*t","-.0275-.028*t"),("-.030-.026*t","-.0255-.025*t"),("(sx*.052,-.040,.165)","(sx*.043,-.040,.160)"),("s.mf=mat('Df','#ffffff',.38,emit=.10","s.mf=mat('Df','#ffffff',.38,emit=.16")):
+        ("(t*.34*(1-.5*t))","(t*.22*(1-.55*t))"),(".00065,.0002",".0008,.00025"),("*.0290+V","*.0312+V"),("*.0296+V","*.0326+V"),("-.032-.029*t","-.0275-.028*t"),("-.030-.026*t","-.0255-.025*t"),("(sx*.052,-.040,.165)","(sx*.043,-.040,.160)"),("s.mf=mat('Df','#ffffff',.38,emit=.10","s.mf=mat('Df','#ffffff',.38,emit=.16")):
         assert a in src,a; src=src.replace(a,b)
     ns=dict(vars(creatures)); exec(src,ns); return ns['Dove']
 class Film4(Film):
@@ -93,10 +95,10 @@ class Film4(Film):
         class No:  # the old cast stays at home
             def __init__(s): s.face=Dummy()
             def visible(s,v): pass
-        globals()['Dove']=film.Dove; Film.__init__.__globals__['Dove']=film.Dove; Film.__init__.__globals__.update(Boy=No,Mom=No); film.Boy=film.Mom=No; super().__init__(W,H,spp); film.Boy,film.Mom=keep; build_cast(s); y=s.sc.cycles; [setattr(m.cycles,'emission_sampling','NONE') for m in bpy.data.materials]
+        globals()['Dove']=film.Dove; Film.__init__.__globals__['Dove']=film.Dove; Film.__init__.__globals__.update(Boy=No,Mom=No); film.Boy=film.Mom=No; super().__init__(W,H,spp); film.Boy,film.Mom=keep; build_cast(s); y=s.sc.cycles; s.sc.cycles_curves.shape=os.environ.get('HAIR','THICK'); s.sc.cycles_curves.subdivisions=2; [setattr(m.cycles,'emission_sampling','NONE') for m in bpy.data.materials]
         for a in(s.boy,s.mom): a.visible=(lambda a:(lambda v:setattr(a,'shown',v)))(a)
         L=[]
-        for n,col,sz in(('kk',(1,.80,.60),1.),('rr',(1,.84,.66),.7)): l=bpy.data.lights.new(n,'AREA'); l.color=col; l.size=sz; o=link(bpy.data.objects.new(n,l)); o.visible_camera=False; L.append(o)
+        for n,col,sz in(('kk',(1,.80,.60),1.),('rr',(1,.84,.66),.7)): l=bpy.data.lights.new(n,'AREA'); l.color=col; l.size=sz; o=link(bpy.data.objects.new(n,l)); o.visible_camera=False; o.visible_glossy=False; L.append(o)
         s.pl=L
     def pose(s,t):
         super().pose(t); i=max(k for k,c in enumerate(CUTS[:-1]) if c<=t+1e-6); on=(s.boy.shown or s.mom.shown) and i not in(0,3,8,len(CUTS)-2)
@@ -116,7 +118,7 @@ class Film4(Film):
                 q=d.get(n)
                 if q: a.live.baked=q['p']; a.live.wind=q['wind']
         elif first: 
-            for a in act: a.live.prev=None
+            for a in act: a.live.prev=None; a.pole_prev={}; a.pole_new={}
         s.pose(t); s.pose(t); out={}
         for a,n in zip(act,('boy','mom')):
             if bake is None: s.show(a,a.shown)
@@ -130,7 +132,7 @@ class Film4(Film):
     def commit(s,a,q): a.cloth.cache=[None if x is None else x/Q_+q['c'] for x in q['x']]; a.live.commit(a); a.commit(); a.dress_up()
     def load(s,k):
         fn=f'{s.cache}/{k:05d}.pkl'; return pickle.load(open(fn,'rb')) if os.path.exists(fn) else {}
-    def render(s,k,fn): t1=time.time(); s.posed(k); t2=time.time(); s.sc.render.filepath=fn; bpy.ops.render.render(write_still=True); return t2-t1,time.time()-t2
+    def render(s,k,fn): t1=time.time(); s.posed(k); t2=time.time();  s.sc.render.filepath=fn; bpy.ops.render.render(write_still=True); return t2-t1,time.time()-t2
 def s4(s,t,u):   # mom turns, sees him, opens her arms wide and comes
     s.pie(t,False); pos,f,sw,bob=walk(t,26.0,29.3,(1.30,1.12,0),(-.10,.22,0),.19,.05,'s',.068); k=E3(25.3,26.3,t); y=lerp(math.pi,yawto((-1,-.42)),k); op=E3(26.0,27.0,t); cl=E3(28.4,29.4,t); w1=.03*math.sin(t*3.4)*op*(1-cl)
     L0=dict(p=V(.19,-.10+.08*sw,.03)); R0=dict(p=V(-.19,-.10-.08*sw,.03)); L1=dict(p=(.40-.12*cl,-.17-.08*cl,.215+w1),pose='open',dir=(.72,-.55,.30),palm=(-.15,-.62,.80)); R1=dict(p=(-.40+.12*cl,-.17-.08*cl,.200-w1),pose='open',dir=(-.72,-.55,.25),palm=(.15,-.62,.80))
