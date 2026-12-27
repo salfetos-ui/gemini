@@ -95,7 +95,7 @@ class Film4(Film):
         class No:  # the old cast stays at home
             def __init__(s): s.face=Dummy()
             def visible(s,v): pass
-        globals()['Dove']=film.Dove; Film.__init__.__globals__['Dove']=film.Dove; Film.__init__.__globals__.update(Boy=No,Mom=No); film.Boy=film.Mom=No; super().__init__(W,H,spp); film.Boy,film.Mom=keep; build_cast(s); y=s.sc.cycles; s.sc.cycles_curves.shape=os.environ.get('HAIR','THICK'); s.sc.cycles_curves.subdivisions=2; [setattr(m.cycles,'emission_sampling','NONE') for m in bpy.data.materials]
+        globals()['Dove']=film.Dove; Film.__init__.__globals__['Dove']=film.Dove; Film.__init__.__globals__.update(Boy=No,Mom=No); film.Boy=film.Mom=No; super().__init__(W,H,spp); film.Boy,film.Mom=keep; build_cast(s); y=s.sc.cycles; y.transparent_max_bounces=64; s.sc.cycles_curves.shape=os.environ.get('HAIR','THICK'); s.sc.cycles_curves.subdivisions=2; [setattr(m.cycles,'emission_sampling','NONE') for m in bpy.data.materials]
         for a in(s.boy,s.mom): a.visible=(lambda a:(lambda v:setattr(a,'shown',v)))(a)
         L=[]
         for n,col,sz in(('kk',(1,.80,.60),1.),('rr',(1,.84,.66),.7)): l=bpy.data.lights.new(n,'AREA'); l.color=col; l.size=sz; o=link(bpy.data.objects.new(n,l)); o.visible_camera=False; o.visible_glossy=False; L.append(o)
