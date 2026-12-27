@@ -31,8 +31,8 @@ def final(k):
     for c,d in SOFT.items():
         if c in CUTS and c<=t<c+d: p=raw(math.ceil(c*24-1e-6)-1); a=ss(0,d,t-c); x=x*a+p*(1-a)
     x=cv2.resize(x,(1920,1080),interpolation=cv2.INTER_LANCZOS4)/255; x=np.clip(x+(x-cv2.GaussianBlur(x,(0,0),1.6))*.45,0,1)
-    s=cv2.resize(x,(480,270),interpolation=cv2.INTER_AREA); l=s.max(2,keepdims=True); br=s*np.clip((l-.74)/.26,0,1)**1.6; bl=.28*cv2.GaussianBlur(br,(0,0),5)+.22*cv2.GaussianBlur(br,(0,0),18); bl=cv2.resize(bl,(1920,1080),interpolation=cv2.INTER_LINEAR)*np.array([.82,.95,1.06],np.float32)
-    x=1-(1-x)*(1-np.clip(bl,0,1)); L=(x*np.array([.114,.587,.299],np.float32)).sum(2,keepdims=True); x=L+(x-L)*1.20; x=np.clip(x,0,1); x=x*.62+(x*x*(3-2*x))*.38; x=x*VIG
+    s=cv2.resize(x,(480,270),interpolation=cv2.INTER_AREA); l=s.max(2,keepdims=True); br=s*np.clip((l-.82)/.18,0,1)**1.6; bl=.20*cv2.GaussianBlur(br,(0,0),5)+.17*cv2.GaussianBlur(br,(0,0),18); bl=cv2.resize(bl,(1920,1080),interpolation=cv2.INTER_LINEAR)*np.array([.82,.95,1.06],np.float32)
+    x=1-(1-x)*(1-np.clip(bl,0,1)); L=(x*np.array([.114,.587,.299],np.float32)).sum(2,keepdims=True); x=L+(x-L)*1.16; x=np.clip(x,0,1)**1.10*.985; x=x*.70+(x*x*(3-2*x))*.30; x=x*VIG
     def title(i,a):
         nonlocal x
         if a>0: q=TI[i]; al=q[...,3:]*a; x=x*(1-al)+q[...,:3]*al
