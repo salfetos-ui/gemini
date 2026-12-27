@@ -52,7 +52,7 @@ def curls(H,B,m,n=340,k=80,L=.082,seed=2,sc=1.):
     line=lambda a: np.interp(a,[0,30,55,75,95,120,180],[.53,.52,.42,.18,-.02,-.45,-.68])
     P,Nn,A,c,e,top=scalp(H,B,n,line,seed); rg=np.random.default_rng(seed); L=L*sc; q=22; t=np.linspace(0,1,q); S_=[];R=[]
     for p,nr,a in zip(P,Nn,A):
-        fr=np.clip(1-a/60,0,1); out=nz(nr*V(1,1,.75)+V(0,0,.35)+rg.normal(size=3)*.22); fall=nz(V(np.sign(p[0]-c[0]+.0001*rg.normal())*.35*(1-fr)+rg.normal()*.45,-1.15*fr+.25*(1-fr),-.85)); l=L*rg.uniform(.75,1.25)*(1+.15*fr)
+        fr=np.clip(1-a/60,0,1); out=nz(nr*V(1,1,.75)+V(0,0,.35)+rg.normal(size=3)*.22); fall=nz(V(np.sign(p[0]-c[0]+.0001*rg.normal())*.35*(1-fr)+rg.normal()*.45,-.70*fr+.25*(1-fr),-.85-.35*fr)); l=L*rg.uniform(.75,1.25)*(1+.15*fr)
         T=out[None]*(1-t[:,None])**1.3+fall[None]*(t[:,None]**1.1)*1.05; G=p+np.cumsum(T,0)*l/q; TT=nz(np.gradient(G,axis=0)); X,Y=frames(TT)
         w=rg.uniform(1.1,1.9)*2*np.pi*rg.choice([-1,1]); ph=rg.uniform(0,6.28); am=.0125*sc*rg.uniform(.7,1.3)*ss(.05,.55,t)
         G=G+(X*np.cos(w*t+ph)[:,None]+Y*np.sin(w*t+ph)[:,None])*am[:,None]

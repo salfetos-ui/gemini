@@ -19,5 +19,5 @@ def style(H,eye,er,eoff,big,jaw,cheek,lip=(.80,.9,.62),nose=(1.,1.,1.)):
     z=H.v[:,2]; chin=n[2]-.03; k=1-ss(chin,e[2]-.01,z); H.v[:,0]*=1+(jaw-1)*k*hw; bulge=np.exp(-((z-(e[2]*.40+ml[2]*.60))/.016)**2)*hw*ss(-.05,-.09,y); H.v[:,0]*=1+(cheek-1)*bulge
     H.bighead(big); H.lids(); return H
 CAST=dict(boy=boy,mom=mom)
-LOOK=dict(boy=dict(skin=(.80,.50,.36),lip=(.60,.20,.16),blush=(.84,.31,.22),freck=1,iris=(.13,.050,.014),rim=(.022,.008,.004),glow=(.50,.20,.045),hair=(.062,.022,.008),brow=(.030,.011,.005)),
- mom=dict(skin=(.80,.50,.37),lip=(.60,.16,.15),blush=(.82,.28,.22),freck=0,iris=(.085,.14,.055),rim=(.012,.022,.010),glow=(.34,.42,.13),hair=(.050,.018,.007),brow=(.035,.013,.006)))
+LOOK=dict(boy=dict(skin=(.90,.555,.385),lip=(.60,.20,.16),blush=(.84,.31,.22),freck=1,iris=(.13,.050,.014),rim=(.022,.008,.004),glow=(.50,.20,.045),hair=(.088,.031,.010),brow=(.030,.011,.005)),
+ mom=dict(skin=(.90,.555,.40),lip=(.60,.16,.15),blush=(.82,.28,.22),freck=0,iris=(.085,.14,.055),rim=(.012,.022,.010),glow=(.34,.42,.13),hair=(.078,.028,.010),brow=(.035,.013,.006)))

@@ -180,7 +180,7 @@ class Boy4(Actor):
         if aw>.5: return armt(s,v,c)<sleeve
         if lw>.5 or v[2]<-.06*s.S: return legt(s,v,c)<leg
         return v[2]<s.neckz(v)
-    def neckz(s,v): return s.torso*.93-.30*max(0,-v[1]-.01)
+    def neckz(s,v): return s.torso*.96-.26*max(0,-v[1]-.01)
     def weights(s):
         n=len(s.v0); s.armw=(bw([b+'.'+c for b in('upperarm01','upperarm02','lowerarm01','lowerarm02','wrist') for c in 'LR']+[k for k in WT if 'finger' in k or 'metacarp' in k],n)/s.ws[:,0]); s.legw=bw([k for k in WT if 'leg' in k or 'foot' in k or 'toe' in k],n)/s.ws[:,0]
     def skinfaces(s,F):
@@ -189,8 +189,8 @@ class Boy4(Actor):
     def dress(s):
         a,b=s.CUT; T=s.tights(); up=[f for f in T if s.v0[f].mean(0)[2]>.022 and s.armw[f].mean()<=.5 and s.cover(f,a,0)]+[f for f in T if s.armw[f].mean()>.5 and s.cover(f,a,0)]
         low=[f for f in T if s.v0[f].mean(0)[2]<.012 and s.armw[f].mean()<.3 and (s.cover(f,0,b) or s.v0[f].mean(0)[2]>-.06)]
-        knit=fabric('Bknit',(.80,.72,.58),'knit',.95,.5); jean=fabric('Bjean',(.125,.215,.345),'jean',.85,.25); cuffm=fabric('Bcuff',(.36,.46,.58),'jean',.85,.25)
-        s.sw=Piece(s,'sweater',up,knit,lambda v:.0115+.010*ss(.14,.05,v[:,2])*(np.abs(v[:,0])<.15)+.004*ss(.10,.2,np.abs(v[:,0])),lambda v: ss(s.torso*.82,s.torso*.89,v[:,2])*(np.abs(v[:,0])<.075),.030,1.05,1.,.004,hem=(.012,.011,5,.0022),rib=lambda c:(.0075,.013) if c[2]>s.torso*.8 else (.0062,.011) if abs(c[0])>.1 else (.0065,.013))
+        knit=fabric('Bknit',(.86,.745,.575),'knit',.95,.5); jean=fabric('Bjean',(.125,.215,.345),'jean',.85,.25); cuffm=fabric('Bcuff',(.36,.46,.58),'jean',.85,.25)
+        s.sw=Piece(s,'sweater',up,knit,lambda v:.0115-.0065*ss(s.torso*.80,s.torso*.93,v[:,2])*(np.abs(v[:,0])<.09)+.010*ss(.14,.05,v[:,2])*(np.abs(v[:,0])<.15)+.004*ss(.10,.2,np.abs(v[:,0])),lambda v: ss(s.torso*.85,s.torso*.92,v[:,2])*(np.abs(v[:,0])<.075),.030,1.05,1.,.004,hem=(.012,.011,5,.0022),rib=lambda c:(.0075,.013) if c[2]>s.torso*.8 else (.0062,.011) if abs(c[0])>.1 else (.0065,.013))
         s.je=Piece(s,'jeans',low,jean,lambda v:.0065+.010*ss(-.10,-.28,v[:,2]),lambda v: ss(-.02,.0,v[:,2]),.018,1.04,1.,.003,rib=lambda c:(.0085,.017) if c[2]<-.1 else 0,ribm=cuffm)
         s.cloth=Wardrobe([s.je,s.sw])
 class Mom4(Boy4):
@@ -198,11 +198,11 @@ class Mom4(Boy4):
     def __init__(s): Actor.__init__(s,'mom'); s.dress()
     def neckz(s,v): return s.torso*.93-.55*max(0,-v[1]-.02)
     def skinfaces(s,F):
-        s.weights(); a,b=s.CUT; return [f for f in F if (s.v0[f].mean(0)[2]<-.12 and s.armw[f].mean()<.3 and legt(s,s.v0[f].mean(0),'L' if s.v0[f].mean(0)[0]>0 else 'R')<.985) or (s.v0[f].mean(0)[2]>-.12 and s.legw[f].mean()<.5 and (not s.cover(f,a-.09,0) or s.v0[f][:,2].min()>s.neckz(s.v0[f].mean(0))-.022*s.S))]
+        s.weights(); a,b=s.CUT; return [f for f in F if (s.v0[f].mean(0)[2]<-.12 and s.armw[f].mean()<.3 and legt(s,s.v0[f].mean(0),'L' if s.v0[f].mean(0)[0]>0 else 'R')<.985 and legt(s,s.v0[f].mean(0),'L' if s.v0[f].mean(0)[0]>0 else 'R')>.53) or (s.v0[f].mean(0)[2]>-.12 and s.legw[f].mean()<.5 and (not s.cover(f,a-.09,0) or s.v0[f][:,2].min()>s.neckz(s.v0[f].mean(0))-.022*s.S))]
     def dress(s):
         a,b=s.CUT; T=s.tights(); up=[f for f in T if s.v0[f].mean(0)[2]>.035 and s.armw[f].mean()<=.5 and s.cover(f,a,0)]+[f for f in T if s.armw[f].mean()>.5 and s.cover(f,a,0)]
         tee=fabric('Mtee',(.50,.205,.225),'tee',.9,.45); sk=fabric('Mskirt',(.52,.365,.215),'tee',.9,.35); lin=fabric('Mlin',(.80,.735,.62),'tee',.9,.3); s.trunk=[f for f in T if s.armw[f].mean()<.25]; s.BV=BVHTree.FromPolygons(s.v0.tolist(),s.trunk); tu=np.array(sorted({i for f in s.trunk for i in f})); s.tu=tu[s.armw[tu]<.2]
-        s.te=Piece(s,'tee',up,tee,lambda v:.0085+.004*ss(.27,.16,v[:,2])-.0085*ss(.125,.085,v[:,2])+.006*ss(.13,.19,np.abs(v[:,0])),lambda v: np.maximum(ss(s.torso*.83,s.torso*.9,v[:,2])*(np.abs(v[:,0])<.095),ss(.085,.05,v[:,2])),.030,1.05,1.,.0025,rib=lambda c:(.0030,.0065) if c[2]>s.torso*.75 and abs(c[0])<.08 else (.0028,.0055) if abs(c[0])>.1 else 0)
+        s.te=Piece(s,'tee',up,tee,lambda v:.0085+.004*ss(.27,.16,v[:,2])-.0085*ss(.17,.10,v[:,2])+.006*ss(.13,.19,np.abs(v[:,0])),lambda v: np.maximum(ss(s.torso*.83,s.torso*.9,v[:,2])*(np.abs(v[:,0])<.095),ss(.145,.095,v[:,2])),.030,1.05,1.,.0025,rib=lambda c:(.0030,.0065) if c[2]>s.torso*.75 and abs(c[0])<.08 else (.0028,.0055) if abs(c[0])>.1 else 0)
         s.sk=Skirt(s,sk); s.ap=Apron(s,lin); s.cloth=Wardrobe([s.te,s.sk,s.ap]); s.shoes=[Shoe(s,sx) for sx in(-1,1)]; s.capr=np.array([(.094,.070),(.066,.050)]*2+[(.105,.105)])
     def caps(s):
         o=[]; w=lambda p:(s.M@np.r_[p,1])[:3]
@@ -251,6 +251,15 @@ class Skirt(Piece,Bound):
         s.wb=lk.mesh('Mband',np.zeros((nu*8,3)),[[i*8+k,i*8+(k+1)%8,((i+1)%nu)*8+(k+1)%8,((i+1)%nu)*8+k] for i in range(nu) for k in range(8)],m,1); lk.attr(s.wb.data,'uvw',np.zeros((nu*8,3)),'FLOAT_VECTOR'); A.parts.append(s.wb)
     def uvw(s,A,r): a=np.arctan2(r[:,0],-r[:,1]); return np.stack([a*.16,r[:,2],0*a],1)
     def targets(s): return s.world(s.carry((s.Q,)+s.B[1:]))
+    def step(s,dt,reset=False,settle=0):
+        if not reset: return super().step(dt,False,settle)
+        # dress her standing, then let her sink into the pose, so the cloth wraps the legs from outside
+        A=s.A; b,n,t=s.targets(); C=A.caps(); up=max(0,A.hip-A.M[2,3]); R=A.M[:3,:3]; w=lambda p:(A.M@np.r_[p,1])[:3]; C0=C.copy()
+        for i,c_ in enumerate('RL'): h=A.X_['upperleg01.'+c_]; k=h+V(0,0,-A.leg); C0[2*i]=(w(h),w(k)); C0[2*i+1]=(w(k),w(k+V(0,0,-A.leg)))
+        z=V(0,0,up); s.x=t+z; s.v=np.zeros_like(t); N=30 if up>.05 else 8; pc,pb,pt=C0+z,b+z,t+z
+        for j in range(1,N+1):
+            u=ss(0,1,j/N); cc=lerp(C0,C,u)+z*(1-u); zz=z*(1-u); s.x,s.v=sim(s.x,s.v*.9,pb,b+zz,n,pt,t+zz,s.att,s.tet,s.eps,s.E,s.L,s.comp,pc,cc,A.capr,1/24,8,6,.97,s.grav); pc,pb,pt=cc,b+zz,t+zz
+        s.pb,s.pt,s.pc=b,t,C; super().step(0,False,14)
     def show(s,x=None):
         super().show(x); y=s.local(x)[:s.nu]; c=y.mean(0); ro=nz(y-c); ph=np.linspace(0,2*np.pi,8,endpoint=False); up=s.A.G_['spine05'][:,2]; setv(s.wb,(y[:,None]+ro[:,None]*(np.cos(ph)*.0032)[None,:,None]+up*(np.sin(ph)*.013-.004)[None,:,None]).reshape(-1,3)); setm(s.wb,s.A.M)
     def local(s,x=None): x=s.x if x is None else x; Mi=np.linalg.inv(s.A.M); return x@Mi[:3,:3].T+Mi[:3,3]
@@ -262,7 +271,7 @@ class Apron(Bound):
         nb_=25; z=np.linspace(T*.735,sk.zt-.004,22); P=np.zeros((22,nb_,3))
         for i,zz in enumerate(z):
             wd=np.interp(zz,[sk.zt,sk.zt+.05,T*.735],[.92,.74,.60])
-            for j,u in enumerate(np.linspace(-1,1,nb_)): a=u*wd; d=V(math.sin(a),-math.cos(a),0); h=A.BV.ray_cast(Vector(V(0,0,zz)+d*.6),Vector(-d)); P[i,j]=np.array(h[0])+d*.0165
+            for j,u in enumerate(np.linspace(-1,1,nb_)): a=u*wd; d=V(math.sin(a),-math.cos(a),0); h=A.BV.ray_cast(Vector(V(0,0,zz)+d*.6),Vector(-d)); P[i,j]=np.array(h[0])+d*lerp(.0075,.013-.006*abs(u)**4,ss(sk.zt+.005,sk.zt+.07,zz))
         for _ in range(10): P[1:-1,1:-1]=(P[1:-1,1:-1]*2+P[:-2,1:-1]+P[2:,1:-1]+P[1:-1,:-2]+P[1:-1,2:])/6
         s.bib=lk.mesh('Mbib',P.reshape(-1,3),G(22,nb_),m,1); s.Bb=s.bind(A,P.reshape(-1,3)); lk.attr(s.bib.data,'uvw',np.stack([P[...,0].ravel(),P[...,2].ravel(),0*P[...,0].ravel()],1),'FLOAT_VECTOR'); s.bibn=(22,nb_)
         for o in(s.low,s.bib): q=o.modifiers.new('s','SUBSURF'); q.levels=q.render_levels=1; q=o.modifiers.new('t','SOLIDIFY'); q.thickness=.0022; q.offset=1
@@ -270,7 +279,7 @@ class Apron(Bound):
         for sx in(-1,1):
             c0=P[0,0 if sx<0 else -1]; x0=abs(c0[0]); pts=[]
             for u in np.linspace(0,1,N):
-                a=math.pi*lerp(.0,.86,u); x=sx*lerp(x0-.008,.052,ss(0,.55,u)); o_=V(x,0,T*.735); d=nz(V(0,-math.cos(a),math.sin(a))); h=SB.ray_cast(Vector(o_+d*.5),Vector(-d)); pts.append(np.array(h[0])+d*(.0185 if u<.75 else .016))
+                a=math.pi*lerp(.0,.86,u); x=sx*lerp(x0-.008,.052,ss(0,.55,u)); o_=V(x,0,T*.735); d=nz(V(0,-math.cos(a),math.sin(a))); h=SB.ray_cast(Vector(o_+d*.5),Vector(-d)); pts.append(np.array(h[0])+d*.0035)
             pts=np.array(pts); pts[0]=c0+V(-sx*.008,-.001,-.012)
             for _ in range(6): pts[1:-1]=(pts[:-2]+2*pts[1:-1]+pts[2:])/4
             o=lk.mesh('Mstrap',np.zeros((N*8,3)),gridfaces(N,8),m,1); s.str_.append((o,s.bind(A,pts)))
@@ -287,9 +296,18 @@ class Apron(Bound):
         from scipy.spatial import cKDTree
         d_,i_=cKDTree(ty).query(q,5); push=np.max(((ty[i_]-q[:,None])*tn[i_]).sum(-1)+.0085*(d_<.05),1); push=np.maximum(push,0).reshape(s.bibn)
         for _ in range(4): b_=push.copy(); b_[1:-1]=(push[:-2]+push[2:]+2*push[1:-1])/4; b_[:,1:-1]=(b_[:,:-2]+b_[:,2:]+2*b_[:,1:-1])/4; push=np.maximum(push,b_)
-        q=q+nz(tn[i_].mean(1))*push.reshape(-1)[:,None]; setv(s.bib,q)
-        for o,B in s.str_: setv(o,tubev(s.carry(B),np.c_[np.full(26,.0105),np.full(26,.0020)],8,ref=(1,0,0)))
-        r=y[:sk.nu]; c=r.mean(0); ro=nz(r-c); ph=np.linspace(0,2*np.pi,8,endpoint=False); up=A.G_['spine05'][:,2]; setv(s.band,(r[:,None]+ro[:,None]*(.0045+np.cos(ph)*.0030)[None,:,None]+up*(np.sin(ph)*.0155-.004)[None,:,None]).reshape(-1,3))
+        push=push*ss(21,17.5,np.arange(22))[:,None]+.002
+        sd=((q[:,None]-ty[i_])*tn[i_]).sum(-1).mean(1); ue=np.abs(np.tile(np.linspace(-1,1,s.bibn[1]),22))**1.6; pl=(np.maximum(sd-.007,0)*ue).reshape(s.bibn); pl[1:-1]=(pl[:-2]+2*pl[1:-1]+pl[2:])/4
+        q=q+nz(tn[i_].mean(1))*(push-pl).reshape(-1)[:,None]
+        # its lower edge is tucked under the waist band
+        nu_=sk.nu; r_=y[:nu_]; ro_=nz(r_-r_.mean(0)); J_=(np.linspace(-1,1,s.bibn[1])*.92/(2*np.pi)*nu_)%nu_; j0=J_.astype(int); fj=(J_-j0)[:,None]; rg_=(r_+ro_*.0062)[j0]*(1-fj)+(r_+ro_*.0062)[(j0+1)%nu_]*fj; q=q.reshape(22,-1,3); wq=ss(14.5,20,np.arange(22))[:,None,None]; upv=A.G_['spine05'][:,2]; q=q*(1-wq)+wq*(rg_[None]+upv*((20.-np.arange(22))*.0095)[:,None,None]); q=q.reshape(-1,3); setv(s.bib,q)
+        T_=cKDTree(ty)
+        for o,B in s.str_:
+            g_=s.carry(B); d_,i_=T_.query(g_,4); m_=nz(tn[i_].mean(1)); u_=np.maximum(((ty[i_]-g_[:,None])*tn[i_]).sum(-1).max(1)+.0045,0)*(d_.min(1)<.022)
+            for _ in range(3): u_=np.maximum(u_,np.convolve(np.r_[u_[0],u_,u_[-1]],[.25,.5,.25],'valid'))
+            g_=g_+m_*u_[:,None]; g_[0]=s.carry(B)[0]*0+q[0 if g_[0,0]<0 else s.bibn[1]-1]*.0+g_[0]
+            setv(o,tubev(g_,np.c_[np.full(26,.0105),np.full(26,.0020)],8,ref=(1,0,0)))
+        r=y[:sk.nu]; c=r.mean(0); ro=nz(r-c); ph=np.linspace(0,2*np.pi,8,endpoint=False); up=A.G_['spine05'][:,2]; setv(s.band,(r[:,None]+ro[:,None]*(.0075+np.cos(ph)*.0035)[None,:,None]+up*(np.sin(ph)*.0185-.002)[None,:,None]).reshape(-1,3))
         nj=len(s.J); 
         for o,j0 in zip(s.pk,(nj//2-21,nj//2+5)):
             i=np.linspace(9.0,15.5,9); j=np.linspace(j0,j0+16,9); i0=i.astype(int); j1=j.astype(int); fi=(i-i0)[:,None,None]; fj=(j-j1)[None,:,None]; W=lambda a,b:P[np.ix_(i0+a,j1+b)]; w=W(0,0)*(1-fi)*(1-fj)+W(1,0)*fi*(1-fj)+W(0,1)*(1-fi)*fj+W(1,1)*fi*fj; m_=nn[np.ix_(i0,j1)]; setv(o,(w+m_*.0032).reshape(-1,3))
