@@ -24,13 +24,13 @@ def lashes(H,m,L=.011,boost=1.):
     return curves('lash',np.array(P),np.array(R),m)
 def lerp_(a,b,u): return a+(b-a)*u
 def nz(v): v=np.asarray(v,float); return v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9)
-def brows(H,B,m,h=.026,w=(.55,1.25),th=.0052,arch=.006,n=1100):
+def brows(H,B,m,h=.026,w=(.55,1.12),th=.0052,arch=.006,n=1100):
     P=[];R=[]; rg=np.random.default_rng(3)
     for c in 'lr':
         o=1 if c=='l' else -1; e,r=H.eyeball(c)
         for i in range(n):
-            u=rg.random(); x=e[0]+o*r[0]*lerp_(-w[0]*1.35,w[1],u); s=th*(1-.72*u)*(.55+.45*ss(0,.12,u)); z=e[2]+h+arch*math_sin(u)-.010*ss(.62,1,u)+np.clip(rg.normal(),-1.8,1.8)*s*.42; y0=e[1]-r[1]*1.6
-            q,nr=near(B,(x,y0,z)); d=nz(V(o*(.55+.6*u),0,.75*(1-u)**2-.42*u)); d=nz(d-nr*(d@nr)); L=.0095*rg.uniform(.7,1.15)*(1-.25*u); t=np.linspace(0,1,6)[:,None]
+            u=rg.random(); x=e[0]+o*r[0]*lerp_(-w[0]*1.35,w[1],u); s=th*(1-.60*u)*(.55+.45*ss(0,.12,u)); z=e[2]+h+arch*np.sin(np.pi*u*.9)-.007*u**3+np.clip(rg.normal(),-1.8,1.8)*s*.42; y0=e[1]-r[1]*1.6
+            hh_=B.ray_cast(Vector((x,-1.,z)),Vector((0,1,0))); q=np.array(hh_[0]); nr=nz(np.array(hh_[1])); nr=nr if nr[1]<0 else -nr; d=nz(V(o,0,.50*(1-u)**2-.50*u)); d=nz(d-nr*(d@nr)); L=.0095*rg.uniform(.7,1.15)*(1-.25*u); t=np.linspace(0,1,6)[:,None]
             pts=q+nr*.0004+d*L*t+nr*.0016*np.sin(np.pi*t*.8)+V(o,0,-.5)*L*.25*t**2; P.append(pts); R.append(np.linspace(1,.2,6)*.00016)
     return curves('brow',np.array(P),np.array(R),m)
 def math_sin(u): return np.sin(np.pi*min(1,u*1.15)*.9)
@@ -47,46 +47,63 @@ def scalp(H,B,n,line,seed=0):
     P=np.array(P); Nn=np.array(Nn); A=np.array(A); k=[0]; d=((P-P[0])**2).sum(1)   # farthest-point sampling
     for _ in range(min(n,len(P))-1): j=int(d.argmax()); k.append(j); d=np.minimum(d,((P-P[j])**2).sum(1))
     return P[k],Nn[k],A[k],c,e,top
-def curls(H,B,m,n=340,k=80,L=.082,seed=2):
+def curls(H,B,m,n=340,k=80,L=.082,seed=2,sc=1.):
     """tousled curls: every lock is a springy guide, strands gather round it and part at the tips"""
-    line=lambda a: np.interp(a,[0,30,55,75,95,120,180],[.60,.58,.47,.18,-.02,-.45,-.68])
-    P,Nn,A,c,e,top=scalp(H,B,n,line,seed); rg=np.random.default_rng(seed); q=22; t=np.linspace(0,1,q); S_=[];R=[]
+    line=lambda a: np.interp(a,[0,30,55,75,95,120,180],[.53,.52,.42,.18,-.02,-.45,-.68])
+    P,Nn,A,c,e,top=scalp(H,B,n,line,seed); rg=np.random.default_rng(seed); L=L*sc; q=22; t=np.linspace(0,1,q); S_=[];R=[]
     for p,nr,a in zip(P,Nn,A):
         fr=np.clip(1-a/60,0,1); out=nz(nr*V(1,1,.75)+V(0,0,.35)+rg.normal(size=3)*.22); fall=nz(V(np.sign(p[0]-c[0]+.0001*rg.normal())*.35*(1-fr)+rg.normal()*.45,-1.15*fr+.25*(1-fr),-.85)); l=L*rg.uniform(.75,1.25)*(1+.15*fr)
         T=out[None]*(1-t[:,None])**1.3+fall[None]*(t[:,None]**1.1)*1.05; G=p+np.cumsum(T,0)*l/q; TT=nz(np.gradient(G,axis=0)); X,Y=frames(TT)
-        w=rg.uniform(1.1,1.9)*2*np.pi*rg.choice([-1,1]); ph=rg.uniform(0,6.28); am=.0125*rg.uniform(.7,1.3)*ss(.05,.55,t)
+        w=rg.uniform(1.1,1.9)*2*np.pi*rg.choice([-1,1]); ph=rg.uniform(0,6.28); am=.0125*sc*rg.uniform(.7,1.3)*ss(.05,.55,t)
         G=G+(X*np.cos(w*t+ph)[:,None]+Y*np.sin(w*t+ph)[:,None])*am[:,None]
         for j in range(q):  # stay above the skull
-            z,nn=near(B,G[j]); dd=(G[j]-z)@nn; mn=.004+.012*t[j]
+            z,nn=near(B,G[j]); dd=(G[j]-z)@nn; mn=(.004+.012*t[j])*sc
             if dd<mn: G[j]+=nn*(mn-dd)
-        cw=.0125*rg.uniform(.8,1.2); o=rg.normal(size=(k,2)); o=o/np.linalg.norm(o,axis=1,keepdims=True)*np.sqrt(rg.random((k,1))); pr=(.75+.55*np.sin(np.pi*np.minimum(1,t*1.1)))*(1-.72*t**2.2); tw=rg.uniform(-2,2)*t
+        cw=.0125*sc*rg.uniform(.8,1.2); o=rg.normal(size=(k,2)); o=o/np.linalg.norm(o,axis=1,keepdims=True)*np.sqrt(rg.random((k,1))); pr=(.75+.55*np.sin(np.pi*np.minimum(1,t*1.1)))*(1-.72*t**2.2); tw=rg.uniform(-2,2)*t
         ca,sa=np.cos(tw),np.sin(tw); ln=1-rg.random(k)**3*.28
         for (x,y),z in zip(o,ln):
             u=t*z; g=np.stack([np.interp(u,t,G[:,i]) for i in range(3)],1); xx=np.stack([np.interp(u,t,X[:,i]) for i in range(3)],1); yy=np.stack([np.interp(u,t,Y[:,i]) for i in range(3)],1)
-            S_.append(g+(xx*(x*ca-y*sa)[:,None]+yy*(x*sa+y*ca)[:,None])*(cw*pr)[:,None]+rg.normal(size=3)*.0012*t[:,None]**2); R.append(.00016*(1-.75*t**3))
+            S_.append(g+(xx*(x*ca-y*sa)[:,None]+yy*(x*sa+y*ca)[:,None])*(cw*pr)[:,None]+rg.normal(size=3)*.0012*sc*t[:,None]**2); R.append(.00016*sc*(1-.75*t**3))
     return curves('curls',np.array(S_),np.array(R),m)
-def updo(H,B,m,n=15000,seed=4):
-    """hair swept over the skull into a soft bun, with loose strands at the temples"""
-    line=lambda a: np.interp(a,[0,30,55,75,95,120,180],[.56,.52,.38,.10,-.06,-.45,-.55])
-    P,Nn,A,c,e,top=scalp(H,B,420,line,seed); rg=np.random.default_rng(seed); hv=H.v[:13380][H.headw()[:13380]>.95]; bk=hv[:,1].max(); bun=V(0,bk-.035,top+.012); q=26; t=np.linspace(0,1,q); S_=[];R=[]; per=n//len(P); br=.036
+def updo(H,B,m,n=21000,seed=4,sc=1.):
+    """side parting, soft wings over the temples, a loose bun high at the back, wisps round the face"""
+    line=lambda a: np.interp(a,[0,30,55,75,95,120,180],[.60,.55,.38,.02,-.26,-.56,-.60])
+    P,Nn,A,c,e,top=scalp(H,B,640,line,seed); rg=np.random.default_rng(seed); hv=H.v[:13380][H.headw()[:13380]>.95]; bk=hv[:,1].max(); br=.043*sc; bun=V(.004,bk-.030*sc,top+.010*sc); q=30; t=np.linspace(0,1,q); S_=[];R=[]; per=n//len(P); xp=.022*sc
     for p,nr,a in zip(P,Nn,A):
-        side=np.sign(p[0]) or 1; lift=.007*rg.uniform(.7,1.4); G=np.zeros((q,3)); kn=bun-V(0,.0,br*.55)
+        s0=p[0]-xp; side=np.sign(s0) or 1; f=ss(105,45,a); kn=bun-V(0,.0,br*.55)+rg.normal(size=3)*br*.22
+        # front hair leaves the parting sideways, dips over the temple and only then sweeps back
+        w=f*lerp_(.55,1.,ss(0,.05*sc,abs(s0))); c1=p+V(side*.050,-.004,-.004-.016*rg.random())*sc*w; c2=V(side*.088*sc,c[1]+.012*sc,c[2]+.030*sc)*w+(p*.5+kn*.5)*(1-w); tt=t[:,None]; G0=(1-tt)**3*p+3*(1-tt)**2*tt*c1+3*(1-tt)*tt**2*c2+tt**3*kn; G=np.zeros((q,3)); lift=(.0065+.0075*f*rg.uniform(.5,1.2)+.003*rg.random())*sc
         for j,u in enumerate(t):
-            x=p*(1-u)+kn*u+V(side*.010*np.sin(np.pi*u)*(a>50),0,.0); z,nn=near(B,x+nr*.02*(1-u)); G[j]=(z+nn*(.0015+lift*np.sin(np.pi*min(1,u*1.05))**.7+.002)) if u<.86 else x
-        for _ in range(4): G[1:-1]=(G[:-2]+2*G[1:-1]+G[2:])/4
-        TT=nz(np.gradient(G,axis=0)); X,Y=frames(TT); cw=.0085
+            z,nn=near(B,G0[j]+nr*.02*sc*(1-u)); G[j]=(z+nn*(.0008*sc+lift*ss(0,.28,u))) if u<.84 else G0[j]
+            if u>=.84:
+                dd=(G[j]-z)@nn
+                if dd<lift: G[j]+=nn*(lift-dd)
+        for _ in range(5): G[1:-1]=(G[:-2]+2*G[1:-1]+G[2:])/4
+        TT=nz(np.gradient(G,axis=0)); X,Y=frames(TT); cw=.0085*sc; wv=rg.uniform(4,8); wp=rg.uniform(0,6)
         for _ in range(per):
-            x,y=rg.normal(size=2)*.55; a0=rg.random()**2*.16; gg=np.stack([np.interp(a0+(1-a0)*t,t,G[:,i_]) for i_ in range(3)],1); S_.append(gg+(X*x+Y*y*.42)*(cw*(1-.55*t))[:,None]+X*(.0012*np.sin(t*rg.uniform(4,9)+rg.uniform(0,6)))[:,None]); R.append(np.full(q,.00015))
-    for i in range(9000):  # bun: coils wound round a ball
-        u0=rg.uniform(0,2*np.pi); co=rg.integers(0,5); s=np.linspace(0,rg.uniform(1.4,2.6),q); th=u0+s*1.0; ax=nz(V(np.sin(co*1.26)*.75,-.25+.2*np.cos(co*2),1)); a1=nz(np.cross(ax,V(1,.3,.1))); a2=np.cross(ax,a1); r1=br*(.80+.10*np.sin(co*2.1)); off=ax*br*(.45*np.cos(co*1.9)); tu=rg.normal(size=2)*.0065; ra=r1+tu[0]
-        S_.append(bun+off+a1*(np.cos(th)*ra)[:,None]+a2*(np.sin(th)*ra)[:,None]+ax*(tu[1]+.004*np.sin(th*3+co))[:,None]); R.append(np.full(q,.00015)*(1-.6*np.linspace(-1,1,q)**8))
-    for side in(-1,1):  # loose strands
-        for g_ in ((0,1,3) if side<0 else (0,2,3)):
-            h0=[(.050,.50),(.058,.40),(.040,.60),(.062,.30),(.026,.64)][g_]; p,nr=near(B,V(side*h0[0],e[1]-.0,e[2]+(top-e[2])*h0[1])); l=rg.uniform(.075,.115)*(1 if g_<4 else .6); dirs=nz(V(side*.55,-.35,-.25))[None]*(1-t[:,None])**2+V(side*.02,-.02,-1)[None]*(t[:,None]); G=p+np.cumsum(dirs,0)*l/q; G=G+V(side,0,0)*(.006*np.sin(t*5+g_))[:,None]+V(0,-1,0)*(.005*np.sin(t*4+g_*2))[:,None]
-            for j in range(q):
-                z,nn=near(B,G[j]); dd=(G[j]-z)@nn; mn=.002+.006*t[j]
-                if dd<mn: G[j]+=nn*(mn-dd)
-            for _ in range(70): x=rg.normal(size=3)*.0022; S_.append(G+x*(1-.5*t)[:,None]+rg.normal(size=3)*.002*t[:,None]**2); R.append(.00015*(1-.7*t**3))
+            x,y=rg.normal(size=2)*.55; a0=rg.random()**3*.10; ts=a0+(1-a0)*t; gg=np.stack([np.interp(ts,t,G[:,i_]) for i_ in range(3)],1); S_.append(gg+(X*x+Y*y*.42)*(cw*(1-.45*t))[:,None]+X*(.0022*sc*np.sin(ts*wv+wp+.4*x))[:,None]); R.append(np.full(q,.00015*sc)*(1-.5*t**6))
+    for i in range(15000):  # bun: fat coils wound round a ball, a few ends escape
+        u0=rg.uniform(0,2*np.pi); co=rg.integers(0,6); s=np.linspace(0,rg.uniform(1.4,2.6),q); th=u0+s; ax=nz(V(np.sin(co*1.05)*.95,-.30+.45*np.cos(co*1.9),.9)); a1=nz(np.cross(ax,V(1,.3,.1))); a2=np.cross(ax,a1); r1=br*(.78+.14*np.sin(co*2.1)); off=ax*br*(.50*np.cos(co*1.7)); al=rg.uniform(0,2*np.pi); rr=np.sqrt(rg.random())*  .0125*sc; tu=(rr*np.cos(al),rr*np.sin(al)); fly=(rg.random()<.05)*rg.uniform(.004,.016)*sc
+        S_.append(bun+off+a1*(np.cos(th)*(r1+tu[0]))[:,None]+a2*(np.sin(th)*(r1+tu[0]))[:,None]+ax*(tu[1]+.004*sc*np.sin(th*3+co))[:,None]+nz(np.cos(th[-1])*a1+np.sin(th[-1])*a2)*(fly*t**3)[:,None]); R.append(np.full(q,.00015*sc)*(1-.6*np.linspace(-1,1,q)**8))
+    # wisps start deep inside the wings, run with them and only peel off at the temples, in front of the ears
+    ear=e[2]-.004*sc; W=[(-1,.040,.80,.078,.030,.085,1.),(-1,.052,.70,.083,.040,.060,.7),(1,.052,.78,.078,.030,.080,1.),(1,.060,.68,.083,.040,.055,.7)]
+    for side,x0,h0,xt,yb,fall,k_ in W:
+        p,nr=near(B,V(side*x0*sc,e[1]+.020*sc,e[2]+(top-e[2])*h0)); T0=V(side*xt*sc,e[1]+yb*sc,e[2]+.022*sc); G0=[]
+        for u in np.linspace(0,1,18): G0.append((1-u)**2*p+2*u*(1-u)*(p*.4+T0*.6+V(side*.016,-.010,.016)*sc)+u*u*T0)
+        s=np.linspace(0,1,24)[1:]; d0=nz(G0[-1]-G0[-2]); G0+=[T0+d0*.012*sc*np.sin(min(1,u*2)*np.pi/2)+V(side*.010*np.sin(u*4.4),-.009*np.sin(u*3.4),0)*sc-V(0,0,fall*sc*u) for u in s]; G=np.array(G0); m_=len(G); tw=np.linspace(0,1,m_)
+        for j in range(m_):
+            z,nn=near(B,G[j]); dd=(G[j]-z)@nn; mn=(.0095*ss(0,.12,tw[j])*(1-.45*ss(.40,.75,tw[j]))+.0008)*sc
+            if dd<mn or j<18: G[j]+=nn*(mn-dd)
+        for _ in range(8): G[1:-1]=(G[:-2]+2*G[1:-1]+G[2:])/4
+        X,Y=frames(nz(np.gradient(G,axis=0)))
+        for _ in range(int(150*k_)):
+            x,y=rg.normal(size=2)*.5; ln=1-.42*rg.random()**1.6; ts=np.linspace(.02,ln,q); I=lambda A_:np.stack([np.interp(ts,tw,A_[:,i_]) for i_ in range(3)],1); wd=(.0075*(1-ss(.10,.55,ts))+.0021)*(1-.35*ts); S_.append(I(G)+(I(X)*x+I(Y)*y*.5)*(wd*sc)[:,None]+rg.normal(size=3)*.0035*sc*(ts**4)[:,None]); R.append(.00014*sc*(1-.8*t**4))
+    for i in rg.choice(np.where((np.abs(P[:,0]-xp)<.016*sc)&(A<100))[0],2600):
+        p=P[i]+V(rg.normal()*.006,rg.normal()*.006,0)*sc; side=1 if p[0]>xp else -1; z,nn=near(B,p); d=nz(V(side,.55,-.15)+rg.normal(size=3)*.12); G=np.array([(lambda r_:r_[0]+r_[1]*(.0006+.0085*ss(0,.35,u))*sc)(near(B,z+d*.045*sc*u+nn*.01*sc)) for u in t[::5]]); S_.append(np.stack([np.interp(t,t[::5]/t[::5][-1],G[:,i_]) for i_ in range(3)],1)); R.append(.00013*sc*(1-.8*t**3))
+    # fine baby hair softens the hairline
+    f_=np.where(A<80)[0]; hl=[i for i in f_ if (P[i][2]-e[2])/(top-e[2])<line(A[i])+.13]
+    for i in rg.choice(hl,1500):
+        p,nr=P[i]+0,Nn[i]; side=np.sign(p[0]-xp) or 1; z,nn=near(B,p+V(rg.normal()*.007,-.002,-rg.random()*.007)*sc); d=nz(V(side*.8,.35,.10)+rg.normal(size=3)*.22); d=nz(d-nn*(d@nn)); l=rg.uniform(.012,.026)*sc; S_.append(z+d*l*tt+nn*(.0004+.0035*np.sin(np.pi*tt*.7))*sc); R.append(.00009*sc*(1-.8*t**2))
     return curves('updo',np.array(S_),np.array(R),m)
 def build(who,x={}):
     H=CAST[who](x); K=LOOK[who]; F=base()[2]; G=base()[4]; g=H.G; B=bvh(H)

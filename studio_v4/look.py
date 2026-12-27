@@ -6,7 +6,7 @@ def N(nt,t,**k):
     return n
 def attr(me,n,x,t='FLOAT'):
     a=me.attributes.new(n,t,'POINT'); a.data.foreach_set('value' if t=='FLOAT' else ('color' if 'COLOR' in t else 'vector'),np.asarray(x,np.float32).ravel()); return a
-def skinmat(col,lip,blush,freck=0):
+def skinmat(col,lip,blush,freck=0,hair=(0,0,0)):
     m=bpy.data.materials.new('skin'); m.use_nodes=True; nt=m.node_tree; L=nt.links.new; p=nt.nodes['Principled BSDF']
     A=lambda n:N(nt,'ShaderNodeAttribute',attribute_name=n)
     def mix(a,b,f,bl='MIX'):
@@ -21,7 +21,7 @@ def skinmat(col,lip,blush,freck=0):
     if freck:
         vo=N(nt,'ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value=210; L(tc.outputs['Object'],vo.inputs[0]); q=N(nt,'ShaderNodeMapRange'); q.inputs[1].default_value=.16; q.inputs[2].default_value=.30; q.inputs[3].default_value=1; q.inputs[4].default_value=0; L(vo.outputs[0],q.inputs[0])
         g=N(nt,'ShaderNodeMath',operation='MULTIPLY'); L(q.outputs[0],g.inputs[0]); L(A('freck').outputs[2],g.inputs[1]); g2=N(nt,'ShaderNodeMath',operation='MULTIPLY'); L(g.outputs[0],g2.inputs[0]); sp=N(nt,'ShaderNodeSeparateColor'); L(vo.outputs['Color'],sp.inputs[0]); L(sp.outputs[0],g2.inputs[1]); c=mix(c,(.36,.13,.06),g2.outputs[0])
-    c=mix(c,lip,A('lip').outputs[2]); L(c,p.inputs['Base Color'])
+    c=mix(c,tuple(np.array(hair)*2.2),A('scalp').outputs[2]); c=mix(c,lip,A('lip').outputs[2]); L(c,p.inputs['Base Color'])
     p.inputs['Subsurface Weight'].default_value=.45; p.inputs['Subsurface Radius'].default_value=(1,.32,.18); p.inputs['Subsurface Scale'].default_value=.012
     ro=N(nt,'ShaderNodeMapRange'); ro.inputs[3].default_value=.52; ro.inputs[4].default_value=.33; L(A('lip').outputs[2],ro.inputs[0]); L(ro.outputs[0],p.inputs['Roughness'])
     n2=N(nt,'ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=900; L(tc.outputs['Object'],n2.inputs[0]); bu=N(nt,'ShaderNodeBump'); bu.inputs['Strength'].default_value=.10; bu.inputs['Distance'].default_value=.0006; L(n2.outputs[0],bu.inputs['Height']); L(bu.outputs[0],p.inputs['Normal'])
@@ -44,8 +44,12 @@ def eyemat(iris,rim,glow,size=.61,pupil=.42,asp=(1,1,1.2)):
     f=M('MULTIPLY',M('MULTIPLY',low.outputs[0],ins.outputs[0]),M('MULTIPLY',inn.outputs[0],M('ADD',no.outputs[0],.35)))
     x=N(nt,'ShaderNodeMix',data_type='RGBA'); L(M('MINIMUM',f,1.),x.inputs[0]); L(cr.outputs[0],x.inputs[6]); x.inputs[7].default_value=(*glow,1); L(x.outputs[2],p.inputs['Base Color'])
     ha=N(nt,'ShaderNodeAttribute',attribute_name='shade'); mu=N(nt,'ShaderNodeMix',data_type='RGBA',blend_type='MULTIPLY'); mu.inputs[0].default_value=1; L(x.outputs[2],mu.inputs[6]); L(ha.outputs[0],mu.inputs[7]); L(mu.outputs[2],p.inputs['Base Color'])
+    # painted catch-lights keep the look alive in any light
+    ca=None
+    for cx,cz,cr_,ce in((.30,.36,.21,1.),(-.34,-.40,.10,.45)):
+        dx=M('SUBTRACT',sx.outputs[0],cx*size); dz=M('SUBTRACT',sx.outputs[2],cz*size); dd=M('SQRT',M('ADD',M('MULTIPLY',dx,dx),M('MULTIPLY',dz,dz))); q=N(nt,'ShaderNodeMapRange'); q.inputs[1].default_value=cr_*size; q.inputs[2].default_value=cr_*size*.72; q.inputs[4].default_value=ce; L(dd,q.inputs[0]); ca=q.outputs[0] if ca is None else M('ADD',ca,q.outputs[0])
     p.inputs['Roughness'].default_value=.25; p.inputs['Coat Weight'].default_value=1; p.inputs['Coat Roughness'].default_value=.02; p.inputs['Subsurface Weight'].default_value=.0
-    em=N(nt,'ShaderNodeMath',operation='MULTIPLY'); L(M('MINIMUM',f,1.),em.inputs[0]); em.inputs[1].default_value=.18; L(em.outputs[0],p.inputs['Emission Strength']); p.inputs['Emission Color'].default_value=(*glow,1); return m
+    em=N(nt,'ShaderNodeMath',operation='MULTIPLY'); L(M('MINIMUM',f,1.),em.inputs[0]); em.inputs[1].default_value=.18; L(M('ADD',em.outputs[0],M('MULTIPLY',ca,.9)),p.inputs['Emission Strength']); ec=N(nt,'ShaderNodeMix',data_type='RGBA'); L(M('MINIMUM',ca,1.),ec.inputs[0]); ec.inputs[6].default_value=(*glow,1); ec.inputs[7].default_value=(1,.97,.92,1); L(ec.outputs[2],p.inputs['Emission Color']); return m
 def _m(nt,op,*a):
     n=nt.nodes.new('ShaderNodeMath'); n.operation=op
     for i,x in enumerate(a): nt.links.new(x,n.inputs[i]) if hasattr(x,'node') else setattr(n.inputs[i],'default_value',float(x))
